@@ -11,12 +11,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
+  html,body{overflow-anchor:none}
   body{margin:0;background:#f0f3f6;-webkit-font-smoothing:antialiased}
   *{box-sizing:border-box}
   a{color:#0091DA;text-decoration:none}
   a:hover{color:#005EB8;text-decoration:underline}
   button,input,select,textarea{font:inherit;color:inherit}
   @keyframes hspulse{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+  @keyframes dcPop{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+  textarea:focus, input:focus, select:focus{outline:2px solid #0091DA;outline-offset:1px}
 </style>
 </helmet>
 
@@ -39,7 +42,18 @@
       <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7e9cbd;margin:0 0 8px 6px;font-weight:600">Workspace</h4>
       <div style="display:flex;flex-direction:column;gap:2px">
         <sc-for list="{{ navWork }}" as="n" hint-placeholder-count="4">
-          <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:6px;text-align:left;cursor:pointer;font-size:13.5px;color:#dce8f5;background:{{ n.bg }};box-shadow:{{ n.mark }}">{{ n.label }}</button>
+          <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:6px;text-align:left;cursor:pointer;font-size:13.5px;color:#dce8f5;background:{{ n.bg }};box-shadow:{{ n.mark }};transition:background .15s ease">
+            <span style="width:16px;height:16px;flex:0 0 16px;display:inline-flex;opacity:.9">
+              <sc-if value="{{ n.isChat }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9l-4 3.5V16H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/></svg></sc-if>
+              <sc-if value="{{ n.isDoc }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 8.5h3"/></svg></sc-if>
+              <sc-if value="{{ n.isFleet }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></sc-if>
+              <sc-if value="{{ n.isLibrary }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8 4.2-8 4.2-8-4.2 8-4.2z"/><path d="M4 12l8 4.2 8-4.2M4 15.8l8 4.2 8-4.2"/></svg></sc-if>
+              <sc-if value="{{ n.isParts }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h5M4 18h9"/><circle cx="16" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></sc-if>
+              <sc-if value="{{ n.isAgent }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg></sc-if>
+              <sc-if value="{{ n.isUsers }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></sc-if>
+            </span>
+            {{ n.label }}
+          </button>
         </sc-for>
       </div>
     </div>
@@ -48,7 +62,18 @@
       <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7e9cbd;margin:0 0 8px 6px;font-weight:600">Administration</h4>
       <div style="display:flex;flex-direction:column;gap:2px">
         <sc-for list="{{ navAdmin }}" as="n" hint-placeholder-count="2">
-          <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:6px;text-align:left;cursor:pointer;font-size:13.5px;color:#dce8f5;background:{{ n.bg }};box-shadow:{{ n.mark }}">{{ n.label }}</button>
+          <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:6px;text-align:left;cursor:pointer;font-size:13.5px;color:#dce8f5;background:{{ n.bg }};box-shadow:{{ n.mark }};transition:background .15s ease">
+            <span style="width:16px;height:16px;flex:0 0 16px;display:inline-flex;opacity:.9">
+              <sc-if value="{{ n.isChat }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9l-4 3.5V16H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/></svg></sc-if>
+              <sc-if value="{{ n.isDoc }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 8.5h3"/></svg></sc-if>
+              <sc-if value="{{ n.isFleet }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></sc-if>
+              <sc-if value="{{ n.isLibrary }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8 4.2-8 4.2-8-4.2 8-4.2z"/><path d="M4 12l8 4.2 8-4.2M4 15.8l8 4.2 8-4.2"/></svg></sc-if>
+              <sc-if value="{{ n.isParts }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h5M4 18h9"/><circle cx="16" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></sc-if>
+              <sc-if value="{{ n.isAgent }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg></sc-if>
+              <sc-if value="{{ n.isUsers }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></sc-if>
+            </span>
+            {{ n.label }}
+          </button>
         </sc-for>
       </div>
     </div>
@@ -82,9 +107,34 @@
     <div style="height:4px;display:flex"><i style="flex:1;background:#14243D"></i><i style="flex:1;background:#005EB8"></i><i style="flex:1;background:#0091DA"></i><i style="flex:1;background:#00AEEF"></i><i style="flex:1;background:#78BE20"></i></div>
 
     <sc-if value="{{ isChat }}" hint-placeholder-val="{{ true }}">
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) 320px">
+      <div style="display:grid;grid-template-columns:{{ chatCols }}">
         <div style="min-width:0;display:flex;flex-direction:column">
           <div style="padding:22px 26px 8px;min-height:50vh">
+
+            <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ true }}">
+              <div style="max-width:720px;margin:18px auto 8px;text-align:center;animation:dcPop .4s ease">
+                <div style="width:56px;height:56px;border-radius:14px;background:#e5f3fc;display:flex;align-items:center;justify-content:center;margin:0 auto 18px">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#005EB8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9l-4 3.5V16H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/><path d="M8.5 9.5h7M8.5 12.2h4.5"/></svg>
+                </div>
+                <h2 style="font-family:'Montserrat',sans-serif;font-size:28px;font-weight:700;margin:0 0 10px;letter-spacing:-.01em">Ask <span style="color:#0091DA">anything</span> about your Hussmann equipment</h2>
+                <p style="color:#5d7086;margin:0 auto;max-width:52ch;font-size:14.5px;text-wrap:pretty">Type a symptom, a model or serial number, or a part you need below. Answers come from Hussmann documentation only, cited to the page — never guessed.</p>
+              </div>
+
+              <div style="max-width:900px;margin:34px auto 10px">
+                <h3 style="font-family:'Montserrat',sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5d7086;margin:0 0 12px;font-weight:700;text-align:center">Most Frequently Asked Questions</h3>
+                <div style="display:grid;gap:11px;grid-template-columns:repeat(2,minmax(0,1fr))">
+                  <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+                    <button onClick="{{ c.ask }}" style="display:flex;gap:12px;align-items:flex-start;text-align:left;background:#ffffff;border:1px solid #dde5ee;border-radius:10px;padding:14px 15px;cursor:pointer;box-shadow:0 1px 2px rgba(9,26,45,.04)" style-hover="border-color:#0091DA;box-shadow:0 4px 14px -6px rgba(0,94,184,.35);transform:translateY(-1px)">
+                      <span style="flex:0 0 30px;width:30px;height:30px;border-radius:8px;background:#e5f3fc;display:flex;align-items:center;justify-content:center">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#005EB8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.4 2.4 0 1 1 3.7 2c-.7.5-1.2.9-1.2 1.9"/><path d="M12 16.6h.01"/></svg>
+                      </span>
+                      <span style="font-size:13.5px;color:#25384a;line-height:1.4;padding-top:4px">{{ c.t }}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
             <sc-for list="{{ messages }}" as="m" hint-placeholder-count="2">
               <div id="msg-{{ m.id }}" style="margin:0 0 20px;display:flex;flex-direction:column">
 
@@ -217,10 +267,22 @@
                         </sc-for>
                       </div>
                       <div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #e8eef5">
-                        <button onClick="{{ actSendPhone }}" style="border:1px solid #005EB8;background:#005EB8;color:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer">Send to my phone</button>
-                        <button onClick="{{ actOrder }}" style="border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">Order the parts</button>
-                        <button onClick="{{ actEscalate }}" style="border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">Escalate to Hussmann service</button>
-                        <button onClick="{{ actHelpful }}" style="border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">This helped</button>
+                        <button onClick="{{ actSendPhone }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid #005EB8;background:#005EB8;color:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="2.5" width="9" height="19" rx="2"/><path d="M11 18.2h2"/></svg>
+                          Send to my phone
+                        </button>
+                        <button onClick="{{ actOrder }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.5l-9-4.5-9 4.5 9 4.5 9-4.5z"/><path d="M3 7.5v9l9 4.5 9-4.5v-9"/><path d="M12 12v9"/></svg>
+                          Order the parts
+                        </button>
+                        <button onClick="{{ actEscalate }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6 11.5l6-6 6 6"/></svg>
+                          Escalate to Hussmann service
+                        </button>
+                        <button onClick="{{ actHelpful }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1H7zm0 0l4-7.2a1.8 1.8 0 0 1 3.3 1.1L13.6 9H18a2 2 0 0 1 2 2.3l-1.1 6.5A2 2 0 0 1 16.9 19.5H10a3 3 0 0 1-3-3"/></svg>
+                          This helped
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -230,21 +292,20 @@
             </sc-for>
           </div>
 
-          <div style="position:sticky;bottom:0;background:#ffffff;border-top:1px solid #dde5ee;padding:13px 26px 18px;margin-top:auto">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px">
-              <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
-                <button onClick="{{ c.ask }}" style="border:1px solid #dde5ee;background:#f3f6fa;border-radius:100px;padding:7px 13px;font-size:12.5px;cursor:pointer;color:#3d4f61;text-align:left" style-hover="border-color:#0091DA;color:#0091DA">{{ c.t }}</button>
-              </sc-for>
-            </div>
+          <div style="position:sticky;bottom:0;background:#ffffff;border-top:1px solid #dde5ee;padding:14px 26px 18px;margin-top:auto;box-shadow:0 -6px 18px -14px rgba(9,26,45,.25)">
             <div style="display:flex;gap:10px;align-items:flex-end">
-              <textarea rows="1" placeholder="Describe the symptom, or paste a model / serial number…" value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onKey }}" style="flex:1;resize:none;border:1px solid #dde5ee;border-radius:9px;padding:11px 13px;background:#f7f9fc;min-height:46px;max-height:150px;font-family:'Open Sans',sans-serif"></textarea>
-              <button onClick="{{ send }}" style="background:#005EB8;color:#ffffff;border:0;border-radius:9px;padding:0 20px;height:46px;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:16px;letter-spacing:.06em;text-transform:uppercase;font-weight:600">Ask</button>
+              <textarea rows="1" placeholder="Describe the symptom, or paste a model / serial number…" value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onKey }}" style="flex:1;resize:none;border:1.5px solid #dde5ee;border-radius:10px;padding:12px 14px;background:#f7f9fc;min-height:48px;max-height:150px;font-family:'Open Sans',sans-serif;font-size:14px"></textarea>
+              <button onClick="{{ send }}" style="display:inline-flex;align-items:center;gap:8px;background:#005EB8;color:#ffffff;border:0;border-radius:10px;padding:0 20px;height:48px;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:16px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;box-shadow:0 4px 14px -6px rgba(0,94,184,.55)" style-hover="background:#0071c4">
+                Ask
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>
+              </button>
             </div>
             <div style="font-size:11px;color:#5d7086;margin-top:9px">Answers come from Hussmann documentation and Hussmann-supplied components only. Anything outside that library is flagged, never guessed.</div>
           </div>
         </div>
 
-        <aside style="border-left:1px solid #dde5ee;background:#f5f8fb;padding:20px;display:flex;flex-direction:column;gap:18px">
+        <sc-if value="{{ hasAnswered }}" hint-placeholder-val="{{ false }}">
+        <aside style="border-left:1px solid #dde5ee;background:#f5f8fb;padding:20px;display:flex;flex-direction:column;gap:18px;animation:dcPop .35s ease">
           <div>
             <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5d7086;margin:0 0 9px;font-weight:600">Equipment in context</h4>
             <div style="background:#ffffff;border:1px solid #dde5ee;border-radius:9px;padding:14px">
@@ -295,6 +356,7 @@
             <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:#5d7086;font-size:12.5px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#b3261e"></i>Door heater circuit fault</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">open</b></div>
           </div>
         </aside>
+        </sc-if>
       </div>
     </sc-if>
 
@@ -1050,16 +1112,7 @@ class Component extends DCLogic {
   go(pane){ this.setState({pane}); window.scrollTo(0, 0); }
 
   greet(){
-    const u = this.unit();
-    this.setState({messages: [{
-      id: 0, kind: "answer", model: u.model,
-      title: "Technical Inquiry Center",
-      lede: "Ask anything about Hussmann display cases, racks, controls, doors, lighting and the components built into them. Answers come from Hussmann documentation only, cited to the page.",
-      pipe: ["Equipment in context: " + u.model + " — " + u.family, "418 Hussmann manuals · 37,206 pages in scope"],
-      steps: [], kv: [["Equipment in context", u.model + " — " + u.family], ["You are asking as", ROLE_LABEL[this.state.role]], ["Primary document", u.doc]],
-      notes: [["info","Scope","Hussmann equipment and Hussmann-supplied components only. Ask about another manufacturer's unit and the assistant will tell you it can't help rather than improvise."]],
-      cites: [], fig: null
-    }]});
+    this.setState({messages: []});
   }
 
   ask(text){
@@ -1072,22 +1125,24 @@ class Component extends DCLogic {
       {id: base + 1, kind: "thinking", text: "Searching " + u.family + " documentation…"}
     ]);
     const hist = [{q: q.length > 40 ? q.slice(0, 40) + "…" : q, model: u.model}].concat(this.state.history).slice(0, 6);
-    this.setState({messages: msgs, seq: base + 2, query: "", history: hist});
+    this.setState({messages: msgs, seq: base + 2, query: "", history: hist}, () => this.scrollToMsg(base));
     clearTimeout(this._t);
     this._t = setTimeout(() => {
       const answer = this.resolve(q);
       const next = this.state.messages.map(m => m.id === base + 1 ? Object.assign({id: m.id}, answer) : m);
-      this.setState({messages: next}, () => this.scrollToMsg(base + 1));
+      this.setState({messages: next}, () => this.scrollToMsg(base));
     }, 750);
   }
 
   scrollToMsg(id){
-    const el = document.getElementById("msg-" + id);
-    if(!el) return;
-    const bar = document.getElementById("topbar");
-    const offset = (bar ? bar.getBoundingClientRect().height : 0) + 16;
-    const top = window.scrollY + el.getBoundingClientRect().top - offset;
-    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.getElementById("msg-" + id);
+      if(!el) return;
+      const bar = document.getElementById("topbar");
+      const offset = (bar ? bar.getBoundingClientRect().height : 0) + 16;
+      const top = window.scrollY + el.getBoundingClientRect().top - offset;
+      window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+    }));
   }
 
   resolve(q){
@@ -1131,7 +1186,10 @@ class Component extends DCLogic {
     const nav = (id, label) => ({
       id, label, go: () => this.go(id),
       bg: st.pane === id ? "#1E3557" : "transparent",
-      mark: st.pane === id ? "inset 3px 0 0 #00AEEF" : "none"
+      mark: st.pane === id ? "inset 3px 0 0 #00AEEF" : "none",
+      isChat: id === "chat", isDoc: id === "doc", isFleet: id === "fleet",
+      isLibrary: id === "library", isParts: id === "parts",
+      isAgent: id === "agent", isUsers: id === "users"
     });
     const [roleTitle, roleNote] = ROLE_FRAME[st.role];
     const dp = DOCPAGES[u.id] || DOCPAGES.rln;
@@ -1153,6 +1211,9 @@ class Component extends DCLogic {
         cites: (m.cites || []).map(([doc, ref], i) => ({id: i, doc, ref, open: () => this.toast("Opening " + doc + " — " + ref)}))
       };
     });
+    const isEmpty = st.messages.length === 0;
+    const hasAnswered = st.messages.some(m => m.kind === "answer");
+    const chatCols = hasAnswered ? "minmax(0,1fr) 320px" : "minmax(0,1fr)";
 
     const fq = st.fleetQ.toLowerCase();
     const fleetList = EQUIP.filter(e => !fq || [e.model, e.family, e.line, e.tags.join(" ")].join(" ").toLowerCase().includes(fq)).map(e => ({
@@ -1187,7 +1248,7 @@ class Component extends DCLogic {
         fw: st.role === k ? "500" : "400",
         pick: () => { this.setState({role: k}, () => { this.greet(); this.toast("Answering as: " + ROLE_LABEL[k]); }); }
       })),
-      messages,
+      messages, isEmpty, hasAnswered, chatCols,
       chips: (CHIPS[st.role] || []).map((t, i) => ({id: i, t, ask: () => this.ask(t)})),
       query: st.query,
       onQuery: (e) => this.setState({query: e.target.value}),
