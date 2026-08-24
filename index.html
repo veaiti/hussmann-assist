@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  body{margin:0;background:#f0f3f6;-webkit-font-smoothing:antialiased}
+  *{box-sizing:border-box}
+  a{color:#0091DA;text-decoration:none}
+  a:hover{color:#005EB8;text-decoration:underline}
+  button,input,select,textarea{font:inherit;color:inherit}
+  @keyframes hspulse{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+</style>
+</helmet>
+
+<div style="display:grid;grid-template-columns:246px minmax(0,1fr);min-height:100vh;max-width:1600px;margin:0 auto;background:#ffffff;font-family:'Open Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#101b28">
+
+  <nav style="background:#14243D;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto">
+    <div style="background:#ffffff;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+      <sc-if value="{{ logoOk }}" hint-placeholder-val="{{ true }}">
+        <img src="assets/hussmann-logo.svg" alt="Hussmann" onError="{{ onLogoError }}" style="height:26px;width:auto;display:block">
+      </sc-if>
+      <sc-if value="{{ logoFallback }}">
+        <div style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:26px;letter-spacing:.01em;color:#14243D;line-height:1">HUSSMANN</div>
+      </sc-if>
+      <div style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#0091DA">Smart Assistant</div>
+    </div>
+
+    <button onClick="{{ newInquiry }}" style="margin:14px 12px 4px;padding:10px;border-radius:6px;border:1px dashed rgba(255,255,255,.3);background:none;color:#ffffff;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:15px;letter-spacing:.06em;text-transform:uppercase;font-weight:600" style-hover="background:rgba(255,255,255,.09)">+ New Inquiry</button>
+
+    <div style="padding:14px 12px 4px">
+      <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7e9cbd;margin:0 0 8px 6px;font-weight:600">Workspace</h4>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <sc-for list="{{ navWork }}" as="n" hint-placeholder-count="4">
+          <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:6px;text-align:left;cursor:pointer;font-size:13.5px;color:#dce8f5;background:{{ n.bg }};box-shadow:{{ n.mark }}">{{ n.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="padding:14px 12px 4px">
+      <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7e9cbd;margin:0 0 8px 6px;font-weight:600">Administration</h4>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <sc-for list="{{ navAdmin }}" as="n" hint-placeholder-count="2">
+          <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:6px;text-align:left;cursor:pointer;font-size:13.5px;color:#dce8f5;background:{{ n.bg }};box-shadow:{{ n.mark }}">{{ n.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="padding:16px 12px 4px">
+      <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7e9cbd;margin:0 0 8px 6px;font-weight:600">Recent inquiries</h4>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <sc-for list="{{ history }}" as="h" hint-placeholder-count="3">
+          <button onClick="{{ h.open }}" style="display:block;width:100%;text-align:left;background:none;border:0;color:#c9dcef;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:12.5px;line-height:1.35" style-hover="background:rgba(255,255,255,.07)">{{ h.q }}<span style="display:block;color:#7e9cbd;font-size:10.5px;margin-top:2px;font-family:'IBM Plex Mono',monospace">{{ h.model }}</span></button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#7e9cbd;line-height:1.5">Prototype · EAi Technologies<br>Illustrative content — not Hussmann documentation</div>
+  </nav>
+
+  <div style="display:flex;flex-direction:column;min-width:0">
+    <div id="topbar" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:13px 24px;border-bottom:1px solid #dde5ee;background:#ffffff;position:sticky;top:0;z-index:6">
+      <div>
+        <h1 style="font-family:'Montserrat',sans-serif;font-size:21px;font-weight:600;margin:0;letter-spacing:.01em">{{ paneTitle }}</h1>
+        <div style="font-size:12px;color:#5d7086">{{ paneSub }}</div>
+      </div>
+      <div style="flex:1"></div>
+      <div style="display:flex;border:1px solid #dde5ee;border-radius:100px;overflow:hidden;background:#f3f6fa">
+        <sc-for list="{{ roles }}" as="r" hint-placeholder-count="4">
+          <button onClick="{{ r.pick }}" style="border:0;padding:7px 14px;cursor:pointer;font-size:12.5px;white-space:nowrap;background:{{ r.bg }};color:{{ r.fg }};font-weight:{{ r.fw }}">{{ r.label }}</button>
+        </sc-for>
+      </div>
+      <span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#8a5a00;background:#fdf4e3;border:1px solid #e8cfa0;padding:4px 9px;border-radius:100px">Prototype</span>
+    </div>
+    <div style="height:4px;display:flex"><i style="flex:1;background:#14243D"></i><i style="flex:1;background:#005EB8"></i><i style="flex:1;background:#0091DA"></i><i style="flex:1;background:#00AEEF"></i><i style="flex:1;background:#78BE20"></i></div>
+
+    <sc-if value="{{ isChat }}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 320px">
+        <div style="min-width:0;display:flex;flex-direction:column">
+          <div style="padding:22px 26px 8px;min-height:50vh">
+            <sc-for list="{{ messages }}" as="m" hint-placeholder-count="2">
+              <div id="msg-{{ m.id }}" style="margin:0 0 20px;display:flex;flex-direction:column">
+
+                <sc-if value="{{ m.isUser }}">
+                  <div style="max-width:640px;align-self:flex-end">
+                    <div style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5d7086;margin-bottom:6px;text-align:right">{{ m.who }}</div>
+                    <div style="background:#005EB8;color:#ffffff;padding:11px 15px;border-radius:14px 14px 4px 14px">{{ m.text }}</div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ m.isThinking }}">
+                  <div style="max-width:800px">
+                    <div style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5d7086;margin-bottom:6px">Hussmann Smart Assistant</div>
+                    <div style="display:flex;gap:7px;align-items:center;color:#5d7086;font-size:13px">
+                      <i style="width:6px;height:6px;border-radius:50%;background:#0091DA;animation:hspulse 1.1s infinite"></i>
+                      <i style="width:6px;height:6px;border-radius:50%;background:#0091DA;animation:hspulse 1.1s infinite .15s"></i>
+                      <i style="width:6px;height:6px;border-radius:50%;background:#0091DA;animation:hspulse 1.1s infinite .3s"></i>
+                      <span style="margin-left:4px">{{ m.text }}</span>
+                    </div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ m.isAnswer }}">
+                  <div style="max-width:800px">
+                    <div style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5d7086;margin-bottom:6px;display:flex;gap:8px"><b style="color:#0091DA;font-weight:600;letter-spacing:.16em">Hussmann Smart Assistant</b><span>{{ m.model }}</span></div>
+                    <div style="background:#ffffff;border:1px solid #dde5ee;border-radius:10px;box-shadow:0 1px 2px rgba(9,26,45,.06),0 10px 26px -16px rgba(9,26,45,.35);overflow:hidden">
+                      <div style="padding:16px 18px">
+                        <ul style="margin:0 0 12px;padding:0;list-style:none;font-size:12.5px;color:#5d7086;font-family:'IBM Plex Mono',monospace;display:flex;flex-direction:column;gap:3px">
+                          <sc-for list="{{ m.pipe }}" as="p" hint-placeholder-count="3">
+                            <li><span style="color:#11704a;font-weight:700">✓</span> {{ p.t }}</li>
+                          </sc-for>
+                        </ul>
+                        <h3 style="font-family:'Montserrat',sans-serif;font-size:20px;margin:0 0 8px;font-weight:600;text-wrap:balance">{{ m.title }}</h3>
+                        <p style="margin:0 0 10px;color:#3d4f61;text-wrap:pretty">{{ m.lede }}</p>
+                        <div style="border-left:3px solid #0091DA;background:#e5f3fc;padding:10px 13px;border-radius:0 6px 6px 0;font-size:13px;margin:14px 0">
+                          <b style="font-family:'Montserrat',sans-serif;letter-spacing:.1em;text-transform:uppercase;font-size:11px;display:block;margin-bottom:2px">{{ m.roleTitle }}</b>{{ m.roleNote }}
+                        </div>
+
+                        <sc-if value="{{ m.hasSteps }}">
+                          <div>
+                            <h4 style="font-family:'Montserrat',sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#5d7086;margin:18px 0 9px;font-weight:600">Procedure</h4>
+                            <ol style="list-style:none;margin:0;padding:0">
+                              <sc-for list="{{ m.steps }}" as="s" hint-placeholder-count="4">
+                                <li style="position:relative;padding:0 0 13px 36px">
+                                  <span style="position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;background:#e5f3fc;color:#005EB8;font-family:'IBM Plex Mono',monospace;font-size:11px;display:grid;place-items:center;font-weight:500">{{ s.n }}</span>
+                                  <b style="display:block;font-weight:600">{{ s.t }}</b>
+                                  <em style="font-style:normal;color:#5d7086;font-size:13px;display:block;margin-top:2px;text-wrap:pretty">{{ s.d }}</em>
+                                </li>
+                              </sc-for>
+                            </ol>
+                          </div>
+                        </sc-if>
+
+                        <sc-if value="{{ m.hasKv }}">
+                          <div>
+                            <h4 style="font-family:'Montserrat',sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#5d7086;margin:18px 0 9px;font-weight:600">Reference values</h4>
+                            <div style="display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:13px">
+                              <sc-for list="{{ m.kv }}" as="k" hint-placeholder-count="4">
+                                <div style="display:contents"><div style="color:#5d7086">{{ k.k }}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px">{{ k.v }}</div></div>
+                              </sc-for>
+                            </div>
+                          </div>
+                        </sc-if>
+
+                        <sc-for list="{{ m.notes }}" as="nt" hint-placeholder-count="1">
+                          <div style="border-left:3px solid {{ nt.bd }};background:{{ nt.bg }};padding:10px 13px;border-radius:0 6px 6px 0;font-size:13px;margin:14px 0 0">
+                            <b style="font-family:'Montserrat',sans-serif;letter-spacing:.1em;text-transform:uppercase;font-size:11px;display:block;margin-bottom:2px">{{ nt.t }}</b>{{ nt.d }}
+                          </div>
+                        </sc-for>
+                      </div>
+
+                      <sc-if value="{{ m.hasImg }}">
+                        <div style="border-top:1px solid #e8eef5;padding:16px 18px;background:#f5f8fb;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+                          <sc-for list="{{ m.imgs }}" as="g" hint-placeholder-count="2">
+                            <figure style="margin:0">
+                              <img src="{{ g.src }}" alt="{{ g.cap }}" style="width:100%;height:200px;object-fit:contain;display:block;background:#ffffff;border:1px solid #dde5ee;border-radius:6px;padding:8px" />
+                              <figcaption style="font-size:11.5px;color:#5d7086;margin-top:7px;font-family:'IBM Plex Mono',monospace;line-height:1.45;text-wrap:pretty">{{ g.cap }}</figcaption>
+                            </figure>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+
+                      <sc-if value="{{ m.hasFig }}">
+                        <figure style="margin:0;border-top:1px solid #e8eef5;padding:16px 18px;background:#f5f8fb">
+                          <svg viewBox="0 0 700 250" role="img" aria-label="Refrigeration and defrost circuit" style="width:100%;height:auto;display:block;border:1px solid #dde5ee;border-radius:6px;background:#ffffff;font-family:'Open Sans',sans-serif">
+                            <rect x="18" y="30" width="200" height="150" rx="4" fill="#e6f4f7" stroke="#12869c"></rect>
+                            <text x="20" y="22" fill="#5d7086" font-size="9" letter-spacing="1.4" font-weight="600">EVAPORATOR SECTION</text>
+                            <path d="M40 64h156M40 82h156M40 100h156M40 118h156" stroke="#12869c" stroke-width="1.6" fill="none"></path>
+                            <circle cx="60" cy="152" r="13" fill="#ffffff" stroke="#dde5ee"></circle>
+                            <circle cx="118" cy="152" r="13" fill="#ffffff" stroke="#dde5ee"></circle>
+                            <circle cx="176" cy="152" r="13" fill="#ffffff" stroke="#dde5ee"></circle>
+                            <text x="112" y="196" fill="#101b28" font-size="11" text-anchor="middle">Coil + ECM fans</text>
+                            <circle cx="34" cy="48" r="9" fill="#e5f3fc" stroke="#005EB8"></circle><text x="34" y="51.5" fill="#005EB8" font-size="10" font-weight="700" text-anchor="middle">1</text>
+                            <circle cx="204" cy="48" r="9" fill="#e5f3fc" stroke="#005EB8"></circle><text x="204" y="51.5" fill="#005EB8" font-size="10" font-weight="700" text-anchor="middle">2</text>
+                            <circle cx="176" cy="178" r="9" fill="#e5f3fc" stroke="#005EB8"></circle><text x="176" y="181.5" fill="#005EB8" font-size="10" font-weight="700" text-anchor="middle">3</text>
+                            <rect x="262" y="52" width="120" height="60" rx="4" fill="#e5f3fc" stroke="#005EB8"></rect>
+                            <text x="322" y="80" fill="#101b28" font-size="11.5" font-weight="600" text-anchor="middle">TXV</text>
+                            <text x="322" y="96" fill="#5d7086" font-size="9.5" text-anchor="middle">liquid feed</text>
+                            <circle cx="268" cy="58" r="9" fill="#e5f3fc" stroke="#005EB8"></circle><text x="268" y="61.5" fill="#005EB8" font-size="10" font-weight="700" text-anchor="middle">4</text>
+                            <rect x="262" y="140" width="120" height="76" rx="4" fill="#e5f3fc" stroke="#005EB8"></rect>
+                            <text x="322" y="168" fill="#101b28" font-size="11.5" font-weight="600" text-anchor="middle">CoreLink</text>
+                            <text x="322" y="184" fill="#5d7086" font-size="9.5" text-anchor="middle">case controller</text>
+                            <text x="322" y="199" fill="#5d7086" font-size="9.5" text-anchor="middle">defrost + fan logic</text>
+                            <circle cx="268" cy="146" r="9" fill="#e5f3fc" stroke="#005EB8"></circle><text x="268" y="149.5" fill="#005EB8" font-size="10" font-weight="700" text-anchor="middle">5</text>
+                            <rect x="430" y="52" width="120" height="60" rx="4" fill="#fdf4e3" stroke="#b7791f"></rect>
+                            <text x="490" y="76" fill="#101b28" font-size="11.5" font-weight="600" text-anchor="middle">Drain heater</text>
+                            <text x="490" y="92" fill="#5d7086" font-size="9.5" text-anchor="middle">120V, low temp only</text>
+                            <circle cx="436" cy="58" r="9" fill="#e5f3fc" stroke="#005EB8"></circle><text x="436" y="61.5" fill="#005EB8" font-size="10" font-weight="700" text-anchor="middle">6</text>
+                            <rect x="430" y="140" width="120" height="76" rx="4" fill="#ffffff" stroke="#dde5ee"></rect>
+                            <text x="490" y="168" fill="#101b28" font-size="11.5" font-weight="600" text-anchor="middle">Rack / condensing</text>
+                            <text x="490" y="184" fill="#5d7086" font-size="9.5" text-anchor="middle">suction + liquid</text>
+                            <text x="490" y="199" fill="#5d7086" font-size="9.5" text-anchor="middle">EPR controlled</text>
+                            <rect x="598" y="52" width="86" height="164" rx="4" fill="#ffffff" stroke="#dde5ee"></rect>
+                            <text x="641" y="80" fill="#101b28" font-size="11.5" font-weight="600" text-anchor="middle">Gauge</text>
+                            <text x="641" y="96" fill="#5d7086" font-size="9.5" text-anchor="middle">ports</text>
+                            <path d="M641 110v92" stroke="#5d7086" stroke-width="1.2" fill="none"></path>
+                            <circle cx="641" cy="130" r="6" fill="#e5f3fc" stroke="#005EB8"></circle>
+                            <circle cx="641" cy="170" r="6" fill="#e5f3fc" stroke="#005EB8"></circle>
+                            <text x="641" y="214" fill="#5d7086" font-size="9.5" text-anchor="middle">HP / LP</text>
+                            <path d="M218 82h36M382 82h40M382 178h40M218 152h36" stroke="#005EB8" stroke-width="1.6" fill="none"></path>
+                            <path d="M550 178h48v-40" stroke="#5d7086" stroke-width="1.4" stroke-dasharray="4 3" fill="none"></path>
+                          </svg>
+                          <figcaption style="font-size:11.5px;color:#5d7086;margin-top:8px;font-family:'IBM Plex Mono',monospace">{{ m.figcap }}</figcaption>
+                        </figure>
+                      </sc-if>
+
+                      <div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid #e8eef5;background:#f5f8fb">
+                        <sc-for list="{{ m.cites }}" as="c" hint-placeholder-count="2">
+                          <button onClick="{{ c.open }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid #dde5ee;background:#ffffff;border-radius:100px;padding:5px 11px;font-size:11.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">{{ c.doc }}<code style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#5d7086">{{ c.ref }}</code></button>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #e8eef5">
+                        <button onClick="{{ actSendPhone }}" style="border:1px solid #005EB8;background:#005EB8;color:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer">Send to my phone</button>
+                        <button onClick="{{ actOrder }}" style="border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">Order the parts</button>
+                        <button onClick="{{ actEscalate }}" style="border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">Escalate to Hussmann service</button>
+                        <button onClick="{{ actHelpful }}" style="border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">This helped</button>
+                      </div>
+                    </div>
+                  </div>
+                </sc-if>
+
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="position:sticky;bottom:0;background:#ffffff;border-top:1px solid #dde5ee;padding:13px 26px 18px;margin-top:auto">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px">
+              <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+                <button onClick="{{ c.ask }}" style="border:1px solid #dde5ee;background:#f3f6fa;border-radius:100px;padding:7px 13px;font-size:12.5px;cursor:pointer;color:#3d4f61;text-align:left" style-hover="border-color:#0091DA;color:#0091DA">{{ c.t }}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:10px;align-items:flex-end">
+              <textarea rows="1" placeholder="Describe the symptom, or paste a model / serial number…" value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onKey }}" style="flex:1;resize:none;border:1px solid #dde5ee;border-radius:9px;padding:11px 13px;background:#f7f9fc;min-height:46px;max-height:150px;font-family:'Open Sans',sans-serif"></textarea>
+              <button onClick="{{ send }}" style="background:#005EB8;color:#ffffff;border:0;border-radius:9px;padding:0 20px;height:46px;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:16px;letter-spacing:.06em;text-transform:uppercase;font-weight:600">Ask</button>
+            </div>
+            <div style="font-size:11px;color:#5d7086;margin-top:9px">Answers come from Hussmann documentation and Hussmann-supplied components only. Anything outside that library is flagged, never guessed.</div>
+          </div>
+        </div>
+
+        <aside style="border-left:1px solid #dde5ee;background:#f5f8fb;padding:20px;display:flex;flex-direction:column;gap:18px">
+          <div>
+            <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5d7086;margin:0 0 9px;font-weight:600">Equipment in context</h4>
+            <div style="background:#ffffff;border:1px solid #dde5ee;border-radius:9px;padding:14px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#5d7086;letter-spacing:.04em">NAMEPLATE MODEL</div>
+              <div style="font-family:'Montserrat',sans-serif;font-size:22px;font-weight:700;margin:1px 0 2px">{{ unit.model }}</div>
+              <div style="font-size:12.5px;color:#5d7086">{{ unit.family }}</div>
+              <div style="font-size:12.5px;color:#5d7086;margin-top:6px">{{ unit.line }}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:11px">
+                <sc-for list="{{ unitTags }}" as="t" hint-placeholder-count="3">
+                  <span style="font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:3px 8px;border-radius:4px;background:#e5f3fc;color:#005EB8">{{ t.t }}</span>
+                </sc-for>
+              </div>
+              <div style="margin-top:12px">
+                <sc-for list="{{ unitStats }}" as="s" hint-placeholder-count="4">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px dashed #e3eaf2"><span style="color:#5d7086;font-size:12.5px">{{ s.k }}</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">{{ s.v }}</b></div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5d7086;margin:0 0 9px;font-weight:600">Change equipment</h4>
+            <select onChange="{{ onUnit }}" value="{{ unitId }}" style="width:100%;border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:9px 10px">
+              <sc-for list="{{ equipment }}" as="e" hint-placeholder-count="6">
+                <option value="{{ e.id }}">{{ e.optLabel }}</option>
+              </sc-for>
+            </select>
+          </div>
+          <div>
+            <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5d7086;margin:0 0 9px;font-weight:600">Store / site</h4>
+            <select style="width:100%;border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:9px 10px">
+              <option>Kroger #4127 — Dublin, OH</option>
+              <option>Publix #1188 — Lakeland, FL</option>
+              <option>H-E-B #572 — New Braunfels, TX</option>
+              <option>Wawa #8841 — Media, PA</option>
+            </select>
+          </div>
+          <div>
+            <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5d7086;margin:0 0 9px;font-weight:600">Retrieval scope</h4>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e3eaf2"><span style="color:#5d7086;font-size:12.5px">Hussmann manuals indexed</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">418</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e3eaf2"><span style="color:#5d7086;font-size:12.5px">Pages embedded</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">37,206</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e3eaf2"><span style="color:#5d7086;font-size:12.5px">Component bulletins</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">1,092</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:#5d7086;font-size:12.5px">Last catalog sync</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">Aug 19, 2026</b></div>
+          </div>
+          <div>
+            <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5d7086;margin:0 0 9px;font-weight:600">This unit's open items</h4>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e3eaf2"><span style="color:#5d7086;font-size:12.5px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#b7791f"></i>Defrost termination drift</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">2d</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e3eaf2"><span style="color:#5d7086;font-size:12.5px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#11704a"></i>Coil cleaning logged</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">11d</b></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:#5d7086;font-size:12.5px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#b3261e"></i>Door heater circuit fault</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">open</b></div>
+          </div>
+        </aside>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDoc }}">
+      <div style="padding:26px 30px 40px;max-width:1060px">
+        <div style="font-size:11.5px;color:#5d7086;font-family:'Open Sans',sans-serif;margin-bottom:14px">Products <span style="color:#c2ccd8">/</span> {{ dp.badge }} <span style="color:#c2ccd8">/</span> {{ unit.family }}</div>
+
+        <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div>
+            <h2 style="font-family:'Montserrat',sans-serif;font-size:32px;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.1">{{ unit.model }}</h2>
+            <div style="font-family:'Montserrat',sans-serif;font-size:17px;font-weight:500;color:#005EB8;margin-top:4px">{{ dp.tagline }}</div>
+          </div>
+          <span style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#ffffff;background:#78BE20;padding:5px 10px;border-radius:3px;margin-top:6px">{{ dp.badge }}</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 22px">
+          <sc-for list="{{ unitTags }}" as="t" hint-placeholder-count="3">
+            <span style="font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:4px 9px;border-radius:3px;background:#e5f3fc;color:#005EB8">{{ t.t }}</span>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ hasDpPhoto }}">
+          <figure style="margin:0 0 24px;background:#f5f8fb;border:1px solid #dde5ee;border-radius:10px;padding:18px">
+            <img src="{{ dpPhoto }}" alt="{{ unit.model }}" style="width:100%;max-height:340px;object-fit:contain;display:block" />
+            <figcaption style="font-size:11.5px;color:#5d7086;margin-top:10px;font-family:'IBM Plex Mono',monospace">Figure from the Hussmann installation and operation manual for this model</figcaption>
+          </figure>
+        </sc-if>
+
+        <div style="display:grid;gap:22px;grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr);align-items:start">
+          <div>
+            <h3 style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:700;margin:0 0 8px">Product Details</h3>
+            <p style="margin:0;color:#3d4f61;font-size:14.5px;line-height:1.65;text-wrap:pretty">{{ dp.details }}</p>
+
+            <h4 style="font-family:'Montserrat',sans-serif;font-size:15.5px;font-weight:700;margin:26px 0 10px">Key Features</h4>
+            <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ dpFeatures }}" as="f" hint-placeholder-count="5">
+                <li style="display:flex;gap:11px;align-items:flex-start;font-size:14px;color:#3d4f61"><i style="width:6px;height:6px;border-radius:1px;background:#0091DA;flex:0 0 6px;margin-top:7px"></i><span style="text-wrap:pretty">{{ f.t }}</span></li>
+              </sc-for>
+            </ul>
+
+            <h4 style="font-family:'Montserrat',sans-serif;font-size:15.5px;font-weight:700;margin:26px 0 10px">Benefits</h4>
+            <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ dpBenefits }}" as="b" hint-placeholder-count="4">
+                <li style="display:flex;gap:11px;align-items:flex-start;font-size:14px;color:#3d4f61"><i style="width:6px;height:6px;border-radius:1px;background:#78BE20;flex:0 0 6px;margin-top:7px"></i><span style="text-wrap:pretty">{{ b.t }}</span></li>
+              </sc-for>
+            </ul>
+          </div>
+
+          <div style="background:#f5f8fb;border:1px solid #dde5ee;border-radius:9px;padding:16px 18px">
+            <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5d7086;margin:0 0 12px;font-weight:700">Specification</h4>
+            <sc-for list="{{ unitStats }}" as="s" hint-placeholder-count="4">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dashed #e3eaf2"><span style="color:#5d7086;font-size:12.5px">{{ s.k }}</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">{{ s.v }}</b></div>
+            </sc-for>
+            <button onClick="{{ dpAsk }}" style="width:100%;margin-top:16px;background:#005EB8;color:#ffffff;border:0;border-radius:5px;padding:11px;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700">Ask about this product</button>
+          </div>
+        </div>
+
+        <sc-if value="{{ hasDpGallery }}">
+          <div>
+            <div style="height:2px;background:#dde5ee;margin:32px 0 24px"></div>
+            <h3 style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:700;margin:0 0 14px">Figures from the manual</h3>
+            <div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+              <sc-for list="{{ dpGallery }}" as="g" hint-placeholder-count="4">
+                <figure style="margin:0">
+                  <img src="{{ g.src }}" alt="{{ g.cap }}" style="width:100%;height:180px;object-fit:contain;display:block;background:#ffffff;border:1px solid #dde5ee;border-radius:8px;padding:8px" />
+                  <figcaption style="font-size:11.5px;color:#5d7086;margin-top:7px;font-family:'IBM Plex Mono',monospace;line-height:1.45;text-wrap:pretty">{{ g.cap }}</figcaption>
+                </figure>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="height:2px;background:#dde5ee;margin:32px 0 24px"></div>
+
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:700;margin:0 0 14px">Downloadable Resources</h3>
+        <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
+          <sc-for list="{{ dpResources }}" as="r" hint-placeholder-count="4">
+            <button onClick="{{ r.open }}" style="display:flex;gap:13px;align-items:center;background:#ffffff;border:1px solid #dde5ee;border-radius:8px;padding:14px;text-align:left;cursor:pointer" style-hover="border-color:#0091DA">
+              <span style="flex:0 0 38px;height:46px;border:1.5px solid #005EB8;border-radius:3px;position:relative;background:#e5f3fc"><i style="position:absolute;left:7px;right:7px;top:11px;height:2px;background:#005EB8;opacity:.55"></i><i style="position:absolute;left:7px;right:7px;top:19px;height:2px;background:#005EB8;opacity:.55"></i><i style="position:absolute;left:7px;right:14px;top:27px;height:2px;background:#005EB8;opacity:.55"></i></span>
+              <span><b style="display:block;font-family:'Montserrat',sans-serif;font-size:13.5px;font-weight:600;line-height:1.3">{{ r.t }}</b><code style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#5d7086">{{ r.pn }}</code></span>
+            </button>
+          </sc-for>
+        </div>
+
+        <p style="font-size:11.5px;color:#5d7086;margin:22px 0 0;max-width:70ch">Prototype — document titles and part numbers are illustrative. In the live build each card links to the actual file in the Hussmann support library, and the assistant cites these same documents by page.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isFleet }}">
+      <div style="padding:24px">
+        <h2 style="font-family:'Montserrat',sans-serif;font-size:24px;font-weight:600;margin:0 0 4px">Equipment Lookup</h2>
+        <p style="color:#5d7086;margin:0 0 18px;max-width:62ch;text-wrap:pretty">Scan the nameplate, type a model, or pick a line. The assistant resolves the model to its product family and loads only that family's documentation before answering.</p>
+        <input placeholder="Nameplate model, serial, or store asset tag (try: RLN, EGPF6, SC-21)" value="{{ fleetQ }}" onChange="{{ onFleetQ }}" style="width:100%;max-width:470px;border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:10px 12px;margin-bottom:18px">
+        <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">
+          <sc-for list="{{ fleetList }}" as="e" hint-placeholder-count="6">
+            <button onClick="{{ e.pick }}" style="background:#ffffff;border:1px solid #dde5ee;border-radius:9px;padding:14px;text-align:left;cursor:pointer" style-hover="border-color:#0091DA">
+              <div style="font-family:'Montserrat',sans-serif;font-size:18px;font-weight:600">{{ e.model }}</div>
+              <div style="font-size:12.5px;color:#5d7086">{{ e.family }}</div>
+              <div style="font-size:12.5px;color:#3d4f61;margin-top:7px">{{ e.line }}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px">
+                <sc-for list="{{ e.tagList }}" as="t" hint-placeholder-count="3">
+                  <span style="font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:3px 8px;border-radius:4px;background:#e5f3fc;color:#005EB8">{{ t.t }}</span>
+                </sc-for>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:11px;padding-top:9px;border-top:1px dashed #e3eaf2"><span style="color:#5d7086;font-size:12.5px">Primary doc</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">{{ e.doc }}</b></div>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isLibrary }}">
+      <div style="padding:24px">
+        <h2 style="font-family:'Montserrat',sans-serif;font-size:24px;font-weight:600;margin:0 0 4px">Document Library</h2>
+        <p style="color:#5d7086;margin:0 0 18px;max-width:62ch;text-wrap:pretty">Installation &amp; operation manuals, service manuals, parts lists and component bulletins. New uploads are ingested, chunked and searchable in minutes — no reindexing window.</p>
+        <button onClick="{{ actUpload }}" style="width:100%;max-width:900px;border:2px dashed #cbd8e6;border-radius:10px;padding:28px;text-align:center;color:#5d7086;background:#ffffff;cursor:pointer;display:block" style-hover="border-color:#0091DA;color:#0091DA">
+          <b style="display:block;font-family:'Montserrat',sans-serif;font-size:17px;color:#101b28;letter-spacing:.02em">Upload manual, parts list, or service bulletin</b>
+          PDF only · auto-extraction of figures, tables and part numbers
+        </button>
+        <div style="height:18px"></div>
+        <div style="overflow-x:auto;border:1px solid #dde5ee;border-radius:9px;background:#ffffff;max-width:1000px">
+          <table style="border-collapse:collapse;width:100%;font-size:13px;min-width:600px">
+            <thead>
+              <tr>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Document</th>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Covers</th>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">P/N</th>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Pages</th>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ docs }}" as="d" hint-placeholder-count="6">
+                <tr>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8">
+                    <span style="display:flex;gap:11px;align-items:center">
+                      <sc-if value="{{ d.hasThumb }}">
+                        <img src="{{ d.thumb }}" alt="" style="flex:0 0 46px;width:46px;height:52px;object-fit:contain;background:#f5f8fb;border:1px solid #dde5ee;border-radius:4px;padding:3px" />
+                      </sc-if>
+                      <span>{{ d.title }}</span>
+                    </span>
+                  </td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8;color:#5d7086">{{ d.covers }}</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8;font-family:'IBM Plex Mono',monospace">{{ d.pn }}</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8;font-family:'IBM Plex Mono',monospace">{{ d.pages }}</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8"><span style="font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:3px 8px;border-radius:4px;background:{{ d.bg }};color:{{ d.fg }}">{{ d.status }}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isParts }}">
+      <div style="padding:24px">
+        <h2 style="font-family:'Montserrat',sans-serif;font-size:24px;font-weight:600;margin:0 0 4px">Parts &amp; Diagrams</h2>
+        <p style="color:#5d7086;margin:0 0 18px;max-width:62ch;text-wrap:pretty">Every answer that names a part links straight to the exploded view and the Hussmann part number, so the tech on the ladder orders the right thing the first time.</p>
+        <div style="background:#ffffff;border:1px solid #dde5ee;border-radius:10px;max-width:760px;overflow:hidden">
+          <div style="padding:16px 18px">
+            <h3 style="font-family:'Montserrat',sans-serif;font-size:18px;margin:0 0 6px;font-weight:600">FS-OB — Electrical &amp; Self-Contained Component Locations</h3>
+            <p style="color:#5d7086;margin:0">Callouts match the component location figures on p. 23–24 of manual <span style="font-family:'IBM Plex Mono',monospace">3214313 Rev C</span>. Part numbers vary by case length — 35 / 46 / 58 / 70.</p>
+          </div>
+          <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));padding:0 18px 16px">
+            <sc-for list="{{ partsFigs }}" as="g" hint-placeholder-count="2">
+              <figure style="margin:0">
+                <img src="{{ g.src }}" alt="{{ g.cap }}" style="width:100%;height:210px;object-fit:contain;display:block;background:#f5f8fb;border:1px solid #dde5ee;border-radius:8px;padding:8px" />
+                <figcaption style="font-size:11.5px;color:#5d7086;margin-top:7px;font-family:'IBM Plex Mono',monospace;line-height:1.45;text-wrap:pretty">{{ g.cap }}</figcaption>
+              </figure>
+            </sc-for>
+          </div>
+          <div style="overflow-x:auto;border-top:1px solid #eef3f8">
+            <table style="border-collapse:collapse;width:100%;font-size:13px;min-width:560px">
+              <thead>
+                <tr>
+                  <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Ref</th>
+                  <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Component</th>
+                  <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Hussmann P/N</th>
+                  <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ partsRows }}" as="p" hint-placeholder-count="6">
+                  <tr>
+                    <td style="padding:10px 14px;border-bottom:1px solid #eef3f8;font-family:'IBM Plex Mono',monospace">{{ p.ref }}</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid #eef3f8">{{ p.name }}</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid #eef3f8;font-family:'IBM Plex Mono',monospace">{{ p.pn }}</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid #eef3f8;color:#5d7086">{{ p.note }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding:13px 18px;border-top:1px solid #eef3f8">
+            <button onClick="{{ actOrder }}" style="border:1px solid #005EB8;background:#005EB8;color:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer">Add to parts cart</button>
+            <button onClick="{{ actStock }}" style="border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">Check local stock</button>
+            <button onClick="{{ actExploded }}" style="border:1px solid #dde5ee;background:#ffffff;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#3d4f61" style-hover="border-color:#0091DA;color:#0091DA">Open exploded view</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isAgent }}">
+      <div style="padding:24px">
+        <h2 style="font-family:'Montserrat',sans-serif;font-size:24px;font-weight:600;margin:0 0 4px">Agent Management</h2>
+        <p style="color:#5d7086;margin:0 0 20px;max-width:62ch;text-wrap:pretty">How a question becomes a trusted answer. Retrieval is fenced to the resolved product family, and the guardrail step is what keeps the assistant from inventing a procedure.</p>
+        <div style="display:grid;gap:10px;max-width:900px;margin-bottom:24px">
+          <sc-for list="{{ pipeline }}" as="s" hint-placeholder-count="5">
+            <div style="display:flex;gap:14px;align-items:flex-start;background:#ffffff;border:1px solid #dde5ee;border-left:4px solid {{ s.accent }};border-radius:8px;padding:14px 16px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#005EB8;background:#e5f3fc;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:0 0 26px;font-weight:500">{{ s.n }}</div>
+              <div>
+                <b style="font-family:'Montserrat',sans-serif;font-size:16px;letter-spacing:.01em">{{ s.t }}</b>
+                <div style="color:#5d7086;font-size:13px;margin-top:2px;text-wrap:pretty">{{ s.d }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));max-width:1000px">
+          <div style="background:#ffffff;border:1px solid #dde5ee;border-radius:10px;padding:16px 18px">
+            <h3 style="font-family:'Montserrat',sans-serif;font-size:18px;margin:0 0 10px;font-weight:600">Guardrails</h3>
+            <sc-for list="{{ guardrails }}" as="g" hint-placeholder-count="4">
+              <label style="display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid #eef3f8">
+                <input type="checkbox" checked="{{ g.on }}" onChange="{{ g.toggle }}" style="margin-top:4px;accent-color:#005EB8;width:16px;height:16px">
+                <span><b style="display:block;font-weight:600">{{ g.t }}</b><em style="font-style:normal;color:#5d7086;font-size:12.5px">{{ g.d }}</em></span>
+              </label>
+            </sc-for>
+          </div>
+          <div style="background:#ffffff;border:1px solid #dde5ee;border-radius:10px;padding:16px 18px">
+            <h3 style="font-family:'Montserrat',sans-serif;font-size:18px;margin:0 0 10px;font-weight:600">Model routing &amp; performance</h3>
+            <sc-for list="{{ routing }}" as="r" hint-placeholder-count="6">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dashed #e3eaf2"><span style="color:#5d7086;font-size:12.5px">{{ r.k }}</span><b style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">{{ r.v }}</b></div>
+            </sc-for>
+            <h4 style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5d7086;margin:18px 0 6px;font-weight:600">Escalation</h4>
+            <p style="margin:0;color:#5d7086;font-size:13px;text-wrap:pretty">Unanswerable inquiries route to the Hussmann service desk with the full transcript, the resolved model, and the documents already checked attached.</p>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isUsers }}">
+      <div style="padding:24px">
+        <h2 style="font-family:'Montserrat',sans-serif;font-size:24px;font-weight:600;margin:0 0 4px">User Access</h2>
+        <p style="color:#5d7086;margin:0 0 18px;max-width:62ch;text-wrap:pretty">One assistant, four audiences. Access level controls which documents are reachable and how much procedural depth an answer carries.</p>
+        <div style="overflow-x:auto;border:1px solid #dde5ee;border-radius:9px;background:#ffffff;max-width:1000px">
+          <table style="border-collapse:collapse;width:100%;font-size:13px;min-width:640px">
+            <thead>
+              <tr>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">User</th>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Organization</th>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Role</th>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Document scope</th>
+                <th style="font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#5d7086;text-align:left;padding:10px 14px;border-bottom:1px solid #dde5ee;font-weight:600">Last active</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ users }}" as="u" hint-placeholder-count="5">
+                <tr>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8">{{ u.name }}</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8;color:#5d7086">{{ u.org }}</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8">{{ u.role }}</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8;color:#5d7086">{{ u.scope }}</td>
+                  <td style="padding:10px 14px;border-bottom:1px solid #eef3f8;font-family:'IBM Plex Mono',monospace">{{ u.last }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="height:16px"></div>
+        <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));max-width:1000px">
+          <button onClick="{{ actInvite }}" style="background:#ffffff;border:1px solid #dde5ee;border-radius:9px;padding:14px;text-align:left;cursor:pointer" style-hover="border-color:#0091DA"><div style="font-family:'Montserrat',sans-serif;font-size:17px;font-weight:600">Invite user</div><div style="font-size:12.5px;color:#5d7086">Email invite scoped to a role</div></button>
+          <button onClick="{{ actSso }}" style="background:#ffffff;border:1px solid #dde5ee;border-radius:9px;padding:14px;text-align:left;cursor:pointer" style-hover="border-color:#0091DA"><div style="font-family:'Montserrat',sans-serif;font-size:17px;font-weight:600">SSO mapping</div><div style="font-size:12.5px;color:#5d7086">Map retailer IdP groups to roles</div></button>
+          <button onClick="{{ actExport }}" style="background:#ffffff;border:1px solid #dde5ee;border-radius:9px;padding:14px;text-align:left;cursor:pointer" style-hover="border-color:#0091DA"><div style="font-family:'Montserrat',sans-serif;font-size:17px;font-weight:600">Usage export</div><div style="font-size:12.5px;color:#5d7086">Questions asked, documentation gaps found</div></button>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</div>
+
+<sc-if value="{{ hasToast }}">
+  <div style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14243D;color:#ffffff;padding:11px 18px;border-radius:100px;font-size:13px;z-index:40;font-family:'Open Sans',sans-serif;box-shadow:0 10px 30px -12px rgba(9,26,45,.6)">{{ toast }}</div>
+</sc-if>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultRole&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;install&quot;,&quot;service&quot;,&quot;store&quot;,&quot;customer&quot;],&quot;default&quot;:&quot;service&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+const EQUIP = [
+  {id:"fsob",model:"FS-OB",family:"Open Self-Service Merchandisers",temp:"Medium temp",ref:"R-290",ctrl:"Danfoss AK-CC210",doc:"3214313 Rev C",line:"Self-contained open front merchandiser — 35 / 46 / 58 / 70 in.",tags:["Self-Contained","R-290","Open Front"]},
+  {id:"md4060",model:"MD4060DA",family:"Glass Door Vertical Merchandisers",temp:"Medium temp",ref:"R-290",ctrl:"Eliwell RTN400",doc:"3036917_F",line:"40 in. self-contained glass door vertical merchandiser",tags:["Self-Contained","R-290","Glass Door"]},
+  {id:"rln",model:"RLN / RMN",family:"Reach-In Merchandisers",temp:"Low temp",ref:"R-448A",ctrl:"CoreLink",doc:"0425644_P",line:"Glass-door reach-in, INNOVATOR door package",tags:["Reach-In","Low Temp","Remote"]},
+  {id:"egpf6",model:"EGPF6",family:"Excel Island Merchandisers",temp:"Frozen",ref:"CO₂ (R-744)",ctrl:"CoreLink",doc:"0506146_F",line:"Wide island frozen food case with sliding lids",tags:["Island","Frozen","CO₂"]},
+  {id:"mds",model:"MDS Series",family:"Self-Contained Merchandisers",temp:"Medium temp",ref:"R-290",ctrl:"Onboard",doc:"3053328_D",line:"Plug-in self-contained reach-in, microDS ready",tags:["Self-Contained","R-290","Plug-In"]},
+  {id:"microds",model:"microDS",family:"Micro Distributed System",temp:"Med / Low",ref:"R-290",ctrl:"CoreLink",doc:"2402646_D",line:"Low-charge distributed refrigeration, water-loop rejection",tags:["System","R-290","Low Charge"]},
+  {id:"protocol",model:"Protocol CO₂",family:"Transcritical Rack Systems",temp:"Rack",ref:"R-744",ctrl:"PCS",doc:"0709304",line:"Transcritical booster rack with gas cooler",tags:["Rack","CO₂","Transcritical"]},
+  {id:"sc21",model:"StoreConnect SC-21",family:"Monitoring Gateway",temp:"n/a",ref:"n/a",ctrl:"Cloud",doc:"3148885_B",line:"Site gateway for case, rack and alarm telemetry",tags:["IoT","Gateway","Controls"]},
+  {id:"innovator",model:"INNOVATOR Doors",family:"Glass Doors & Lids",temp:"Component",ref:"n/a",ctrl:"Heater ckt",doc:"3034041_B",line:"Heated and EcoVision no-heat glass door packages",tags:["Component","Doors","Anti-Sweat"]},
+  {id:"ecoshine",model:"EcoShine III LED",family:"Case Lighting",temp:"Component",ref:"n/a",ctrl:"Driver",doc:"3110586",line:"Canopy, shelf and mullion LED lighting",tags:["Component","LED","Retrofit"]}
+];
+
+const DOCS = [
+  ["FS-OB Merchandiser with R-290 — Installation, Operation and Service Manual","FS-OB 35 / 46 / 58 / 70","3214313 Rev C",39,"Indexed","assets/fsob-p1-3.png"],
+  ["MD4060DA Medium Temperature Glass Door Vertical Merchandisers — Installation &amp; Operation Manual","MD4060DA self-contained","3036917_F",42,"Indexed","assets/md4060-p1-1.png"],
+  ["RL, RM, RMF Merchandisers with INNOVATOR Doors — Parts List","RLN / RMN / RMF reach-in","0425644_P",84,"Indexed"],
+  ["MD Installation and Service Manual","microDS distributed systems","2402646_D",156,"Indexed"],
+  ["MDS Reach-In Installation & Operation Manual","MDS self-contained","3053328_D",62,"Indexed"],
+  ["Low Temperature Horizontal I&O Manual","EGPF6 / island frozen cases","0506146_F",48,"Indexed"],
+  ["StoreConnect SC-21 Installation Guide","SC-21 gateway","3148885_B",26,"Indexed"],
+  ["Protocol Control System (PCS) Users Manual","Protocol CO₂ racks","0709304",118,"Indexed"],
+  ["VRM Installation & Operation Manual","Vertical / door components","3034041_B",44,"Indexed"],
+  ["Medium Temperature Self-Contained I&O","EcoShine III / ISMGG2DAA","3110586",38,"Indexed"],
+  ["Service Bulletin — Defrost Termination Drift","CoreLink FW < 4.2","SB-26-114",4,"Ingesting"]
+];
+
+const CHIPS = {
+  install:["Clearances and minimum room floor area for an R-290 open case","Where are the electrical components and how do the panels come off?","AK-CC210 set points and defrost parameters as shipped","Joining and leveling adjacent cases — what are the tolerances?"],
+  service:["Case is running warm and won't pull down","An evaporator fan has failed — which motor and harness?","Propane leak suspected near the case — what's the procedure?","MD4060DA wiring diagram and relay part numbers"],
+  store:["Canopy lights are flickering in one section","Product is stacked over the load line — does it matter?","Condensation on the glass doors every afternoon","Safe to run this case in a 78°F store ambient?"],
+  customer:["How do I clean and care for this case?","How do I load the shelves without blocking airflow?","The lights in one section are out — what now?","What should I do if I smell gas near the case?"]
+};
+
+const ROLE_LABEL = {install:"Installer", service:"Service Tech", store:"Store Engineer", customer:"Customer"};
+const ROLE_FRAME = {
+  install:["For the installer","Full commissioning depth, with the sign-off items called out."],
+  service:["For the service technician","Diagnostic order of operations, part numbers and set points included."],
+  store:["For the store engineer","What to check yourself, and the point where it becomes a service call."],
+  customer:["For store staff","Operation and care only. Anything behind a panel goes to Hussmann service."]
+};
+const TONE = {info:{bg:"#e5f3fc",bd:"#0091DA"}, warn:{bg:"#fdf4e3",bd:"#b7791f"}, stop:{bg:"#fdeceb",bd:"#b3261e"}};
+
+const ANSWERS = [
+{id:"r290leak",kw:["r-290","r290","propane","leak","sniffer","flammable","smell gas","gas smell","smell"],
+ title:"R-290 (propane) leak suspected — stop and follow this order",
+ lede:"R-290 is flammable and heavier than air. It settles low but the case fans circulate it, and the propane used in these units has no odor — the lack of smell does not indicate the lack of escaped gas.",
+ pipe:["Resolved self-contained R-290 merchandiser","Retrieved safety + refrigeration sections of 3214313","Escalation path attached"],
+ steps:[["Evacuate and call the fire department","Immediately evacuate all persons from the store and advise the local fire department that a propane leak has occurred."],
+  ["Do not unplug anything","Don't unplug any device if a leak is detected or suspected. No open flames, cigarettes or other ignition sources inside the building."],
+  ["Call Hussmann or a qualified agent","Report that a propane sensor has detected the presence of propane. No one re-enters until the qualified technician says it is safe."],
+  ["Sniff before any repair","A hand-held propane leak detector (\u201csniffer\u201d) shall be used before any repair or maintenance — inside the case and inside the refrigeration system."],
+  ["Detector selection","Electronic detectors may lack sensitivity on flammable refrigerants. Calibrate in a refrigerant-free area and set at a percentage of the LFL, 25 % maximum. Never a halide torch or any naked-flame detector."],
+  ["If brazing is required","Recover or isolate the charge, purge with oxygen-free nitrogen, evacuate, purge again, and only then open the circuit by cutting or brazing. Brazing does not begin until all propane is cleared."]],
+ kv:[["FS-OB-35 charge","110 g (.24 lb)"],["FS-OB-46 charge","120 g (.27 lb)"],["FS-OB-58 charge","130 g (.29 lb)"],["FS-OB-70 charge","150 g (.33 lb)"],["MD4060DA charge","5.3 oz (0.150 kg)"],["Charging scale accuracy","± 2 g, calibrated"]],
+ notes:[["stop","This is a life-safety procedure","Standard propane does not meet the purity/moisture content of R-290 and cannot be used to charge these cases. Replacement parts must be identical, non-incendive components."],
+  ["info","Where the charge is stamped","The refrigerant type and charge are on the serial plate — see the figure."]],
+ img:[["assets/md4060-p8-1.png","Serial plate — refrigerant type and charge amount are stamped here (3036917_F, p. 8)"],["assets/fsob-p29-3.png","Serial plate location, FS-OB — standard and optional positions (3214313, p. 29)"]],
+ cites:[["FS-OB I&O and Service Manual","3214313 Rev C \u00b7 p. 2, 28, 30\u201331"],["MD4060DA I&O Manual","3036917_F \u00b7 p. 2, 12"],["Hussmann Performance Parts","parts.hussmann.com"]]},
+
+{id:"ctrlset",kw:["setpoint","set point","ak-cc210","akcc210","controller parameter","parameter","d02","d03","d04","r01","controller setting","program"],
+ title:"AK-CC210 controller set points and defrost parameters",
+ lede:"FS-OB cases ship with Type 1 deli set points already programmed. Below are the as-shipped values against the controller defaults — the difference is the reason a factory-reset controller will not hold the case.",
+ pipe:["Resolved FS-OB \u2014 Danfoss AK-CC210","Retrieved controller programming tables, p. 25\u201327","Program numbers matched to case length"],
+ steps:[["Confirm which program the case carries","Program P/N is tied to case length: 3229118 (35), 3229119 (46), 3229120 (58), 3229121 (70). Controller P/N differs too — 3216304 / 3216303 / 3216302 / 3216301."],
+  ["Read the actual set point, not the display","Set point differs per length: 30 \u00b0F on the 35, 21 \u00b0F on the 46, 25 \u00b0F on the 58, 29 \u00b0F on the 70. All with a 6 \u00b0F differential (r01)."],
+  ["Check the defrost sensor parameter","d10 = 2 on these cases (S4), not the controller default of 0 (time). A controller left at 0 will terminate on time and ice the coil."],
+  ["Verify alarm limits","A13 high alarm 41 \u00b0F, A14 low alarm 15 \u00b0F, A12 alarm delay after defrost 30 min."],
+  ["Scan the QR code on p. 25","The full controller operating manual is linked from the manual page for anything outside these parameters."]],
+ kv:[["Set point (FS-OB-46)","21 \u00b0F"],["r01 Differential","6 \u00b0F"],["r02 / r03 limits","38 \u00b0F / 20 \u00b0F"],["d02 Defrost stop temp","48 \u00b0F"],["d03 Interval between defrosts","4 hr"],["d04 Max defrost duration","25 min (35 min on the 70)"],["d10 Defrost sensor","2 (S4)"],["A12 Alarm delay","30 min"]],
+ notes:[["info","MD4060DA is a different control","That case uses the Eliwell RTN400 with KDE display — 12 hr defrost frequency, 45 min fail-safe, 48 \u00b0F termination, 7 \u00b0F tripping differential."]],
+ img:[["assets/fsob-p25-2.png","Danfoss AK-CC210 temperature controller as fitted to FS-OB (3214313, p. 25)"],["assets/md4060-p14-1.png","MD4060DA RTN400 control board with the 10 A solid state relays (3036917_F, p. 14)"]],
+ cites:[["FS-OB I&O and Service Manual","3214313 Rev C \u00b7 p. 25\u201327"],["MD4060DA I&O Manual","3036917_F \u00b7 p. 38"]]},
+
+{id:"evapfan",kw:["evaporator fan","fan motor","fan replacement","replace fan","fan not running","fan harness","no airflow"],
+ title:"Evaporator fan replacement",
+ lede:"One failed fan in a multi-fan case drops capacity in that section only, so the case reads warm at one end and correct at the other. The fan harness disconnect is behind the front upper panel.",
+ pipe:["Resolved case \u2014 self-contained R-290","Retrieved service section p. 36 and component locations p. 23","Part numbers matched to case length"],
+ steps:[["Lock out / tag out","Disconnect power at the main disconnect. This includes doors, lights, fans, heaters and thermostats."],
+  ["Sniff the compartment","Hand-held propane detector before any work inside the case, per the R-290 service rules."],
+  ["Remove the front upper panel","Lifts up and out, no tools. The front lower panel takes two screws; the rear lower panel takes eight."],
+  ["Disconnect the fan harness","Evaporator fan harness disconnect is item 3 in the component location figure; the fan motor is item 4."],
+  ["Fit an identical motor","Component parts are non-incendive and non-sparking by selection. Replace only with the identical part — no substitutions on motors, switches, relays or heaters."],
+  ["Restore and verify airflow","Reinstall panels in reverse order, restore power, and confirm all fans run and the discharge air recovers before reloading product."]],
+ kv:[["Fan motor \u2014 FS-OB-35","3172574 (1)"],["Fan motor \u2014 46 / 70","3172573 (2)"],["Fan motor \u2014 FS-OB-58","3174935 (2)"],["Fan harness","0376609 (0443521A on 58)"],["MD4060DA fan motor","0530147"],["MD4060DA fan blade / bracket","0519568 / 0210201"]],
+ notes:[["warn","Panels and glass","Never apply force to the glass or plex area to move the case. Broken glass causes lacerations and puncture wounds."]],
+ img:[["assets/fsob-p36-4.png","Evaporator fan replacement — access through the front upper panel (3214313, p. 36)"],["assets/md4060-p27-1.png","MD4060DA evaporator fan motors in the ceiling plenum (3036917_F, p. 27)"],["assets/md4060-p31-1.png","Fan motor and blade assembly removed from bracket (3036917_F, p. 31)"]],
+ cites:[["FS-OB I&O and Service Manual","3214313 Rev C \u00b7 p. 23, 36"],["MD4060DA I&O Manual","3036917_F \u00b7 p. 27, 31, 36"]]},
+
+{id:"lights",kw:["light","lights","led","driver","flicker","flickering","lamp","dark","lighting","bulb"],
+ title:"Case lighting — won't start or flickering",
+ lede:"Work the light guide in order. Most \u201cdead section\u201d calls end at the switch or the driver, not the LED strip.",
+ pipe:["Resolved case lighting circuit","Retrieved troubleshooting light guide, 3036917_F p. 35","LED driver replacement procedure, 3214313 p. 37"],
+ steps:[["Lights won't start","1. Check the light switch. 2. Check continuity to the ballast / power supply. 3. Check the lamps are seated properly in their sockets. 4. Check voltage."],
+  ["Lights flicker","1. Allow lamps to warm up. 2. Check the lamp sleeve for cracks. 3. Check sockets for moisture and proper contact. 4. Replace the lamp if needed. 5. Check voltage. New lamps tend to flicker until used."],
+  ["If the whole section is dead","Suspect the driver, not the strip. LED driver P/N 3117868 on FS-OB; the driver is behind the rear lower panel (eight screws)."],
+  ["Match the strip to the case length","Canopy LED 18 in 3500K \u2014 3181555 (2 on the 35); 24 in \u2014 3181556; 36 in \u2014 3181557 (2 on the 70)."]],
+ kv:[["LED driver (FS-OB)","3117868"],["Light switch on/off","3074549"],["MD4060DA LED LH / RH 4000K","3036131 / 3036134"],["MD4060DA power supply","3013744 \u2014 100 W 24 VDC"],["Main / light switch 15 A","3038707"]],
+ notes:[["info","Store staff scope","Reporting a dark section is store staff work. Opening a panel is not — the lighting circuit stays live when case power is off."]],
+ img:[["assets/fsob-p37-2.png","LED driver replacement — access behind the rear lower panel (3214313, p. 37)"],["assets/md4060-p35-5.png","Main / light switch, 15 A (3036917_F, p. 35)"]],
+ cites:[["MD4060DA I&O Manual","3036917_F \u00b7 p. 35\u201336"],["FS-OB I&O and Service Manual","3214313 Rev C \u00b7 p. 24, 37"]]},
+
+{id:"complocs",kw:["component location","where is the","panel","remove panel","access panel","main power switch","cord tie","controller location","where are"],
+ title:"Component locations and panel removal",
+ lede:"Everything electrical on the FS-OB is behind three panels. Two need a screwdriver; the top one doesn't.",
+ pipe:["Resolved FS-OB \u2014 self-contained","Retrieved component location figures, p. 23\u201324","Callouts extracted from the manual"],
+ steps:[["Front upper panel","Lifts up and out — no tools required."],
+  ["Front lower panel","Two screws."],
+  ["Rear lower panel","Eight screws. Reverse the order to reinstall."],
+  ["Callouts 1\u20138","1 front upper panel, 2 front lower panel, 3 evaporator fan harness disconnect, 4 evaporator fan motor, 5 rear lower panel, 6 cord tie-in, 7 controller & display, 8 main power switch."],
+  ["Self-contained compartment","1 compressor unit, 2 evaporator pan assembly. See the maintenance section for cleaning."]],
+ kv:[["Compressor unit \u2014 35","3209457"],["Compressor unit \u2014 46 / 58","3209459"],["Compressor unit \u2014 70","3209460"],["Evaporator pan heater","3128441"],["Main switch on/off","3038707"],["Fuse","125-01-8604 \u2014 15 A"]],
+ notes:[["warn","Before removing any panel","Lock out / tag out at the main disconnect. This includes doors, lights, fans, heaters and thermostats."]],
+ img:[["assets/fsob-p23-2.png","Electrical component locations, front — callouts 1\u20134 (3214313, p. 23)"],["assets/fsob-p23-3.png","Rear panel screw locations and callouts 5\u20138 (3214313, p. 23)"],["assets/fsob-p24-2.png","Self-contained component locations — compressor unit and evaporator pan (3214313, p. 24)"]],
+ cites:[["FS-OB I&O and Service Manual","3214313 Rev C \u00b7 p. 23\u201324"]]},
+
+{id:"wiring",kw:["wiring","wiring diagram","schematic","relay","rtn400","current relay","electrical data","amps","voltage","color code"],
+ title:"Wiring, electrical data and relays",
+ lede:"MD4060DA wiring diagram 3032839_C, plus the standard Hussmann case wire color code that applies across the line.",
+ pipe:["Resolved MD4060DA \u2014 115 V / 60 Hz","Retrieved wiring diagram p. 41 and electrical data p. 39","Wire color code chart extracted"],
+ steps:[["Unplug before any repair","The diagram carries the warning explicitly: unplug the equipment before making any repair."],
+  ["Trace from the NEMA 5-15P","Line splits at the main switch and light switch to the RTN400 outputs OUT1\u2013OUT4, the LED display and the power supply."],
+  ["Two temperature sensors","Air sensor (orange, NTC 3031571) and defrost sensor (green, NTC 3023554) land on the RTN400."],
+  ["Compressor start circuit","Compressor relay \u2192 current relay S/R/C \u2192 compressor. Solid state relay is 10 A (revision D changed this from the earlier part)."],
+  ["Colour code","BK black, W white, BL blue, R red on the MD4060DA. The standard Hussmann case colour code chart covers ground, anti-sweat, lights and receptacles."]],
+ kv:[["Voltage / frequency","115 V, 60 Hz"],["Compressor LRA / RLA","37 / 4.6"],["Evaporator fans","2 \u00d7 4 W EC, 0.12 A"],["Condensing unit capacity","2,399 Btu/hr"],["Solid state relay 10 A","3025471"],["Control Eliwell RTN400","3023537"],["Control display KDE","3023552"]],
+ notes:[["warn","Intrinsically safe components only","Only intrinsically safe components may be worked on live in the presence of a flammable atmosphere, and the test apparatus must be at the correct rating."]],
+ img:[["assets/fsob-p21-2.png","Standard Hussmann case wire colour code (3214313, p. 21)"],["assets/md4060-p14-1.png","RTN400 control board — OUT1\u2013OUT4 and the 10 A solid state relays (3036917_F, p. 14)"],["assets/md4060-p28-2.png","Field wiring run inside the case rail (3036917_F, p. 28)"]],
+ cites:[["MD4060DA I&O Manual","3036917_F \u00b7 p. 39, 41"],["FS-OB I&O and Service Manual","3214313 Rev C \u00b7 p. 21\u201322"]]},
+
+{id:"clearance",kw:["clearance","clearances","placement","install location","room area","ventilation","ambient","floor area","vent","chimney","load limit","overload"],
+ title:"Clearances, store conditions and load limits",
+ lede:"An R-290 self-contained case is placed against ventilation rules, not just against the wall. Obstructing an air vent is a case failure waiting to happen.",
+ pipe:["Resolved FS-OB \u2014 self-contained R-290","Retrieved clearance and loading sections, p. 13\u201315","Section and plan views attached"],
+ steps:[["Intake and exhaust","Minimum 8 ft when placed next to a solid wall."],
+  ["Height","Minimum 10 ft measured from the floor, vertically."],
+  ["Aisle and doors","Minimum 36 in. clearance if near an open aisle. At least 15 ft from any entrance/exit door, and never near an HVAC vent."],
+  ["Back-to-back","The chimney option is required for back-to-back operation."],
+  ["Room floor area","The minimum floor area of the room shall be 260 ft\u00b2, with ventilation."],
+  ["Store conditions","Designed for air-conditioned stores at or below 75 \u00b0F dry bulb / 55 % RH; rated to Type 2 conditions (80 \u00b0F / 55 % RH) with setting changes per the spec sheet."],
+  ["Load limits","Keep product under the stamped load line. Max per pan: 150 lb (35), 100 lb (46), 125 lb (58), 150 lb (70). Max per shelf: 50 / 65 / 80 / 95 lb."]],
+ kv:[["Intake / exhaust","8 ft to a solid wall"],["Vertical clearance","10 ft"],["Aisle clearance","36 in."],["From entrance door","15 ft"],["Min. room floor area","260 ft\u00b2"],["Design ambient","75 \u00b0F / 55 % RH"]],
+ notes:[["warn","Do not cover the vents","Obstructing air vents affects case performance and can lead to case failure — they are the critical intake and exhaust path to the compressor."]],
+ img:[["assets/fsob-p14-3.png","Air intake and exhaust vent locations, with the optional rear chimney (3214313, p. 14)"],["assets/fsob-p9-3.png","Case section view with dimensions, chimney option shown (3214313, p. 9)"],["assets/fsob-p15-2.png","Plan view — counter top cutout for merchandising area (3214313, p. 15)"]],
+ cites:[["FS-OB I&O and Service Manual","3214313 Rev C \u00b7 p. 7, 9, 13\u201315"]]},
+
+{id:"partsreal",kw:["part number","replacement part","parts list","p/n","order the part","which part"],
+ title:"Replacement parts — FS-OB and MD4060DA",
+ lede:"Part numbers below come straight from the replacement parts tables in the two manuals. Quantities differ by case length, so confirm the nameplate before ordering.",
+ pipe:["Resolved case family and length","Matched replacement parts tables, 3214313 p. 24 and 3036917_F p. 36","Ordering routed to parts.hussmann.com"],
+ steps:[["Confirm the nameplate first","FS-OB part numbers are indexed by case model — FS-OB-1017-35A / -46A / -58A / -70A."],
+  ["Order identical parts only","Parts on cases using flammable refrigerant must meet UL certification for non-incendive or non-sparking components. Do not substitute motors, switches, relays, heaters, compressors, power supplies or solenoids."],
+  ["Use the Hussmann parts site","Only Hussmann approved parts through parts.hussmann.com."]],
+ kv:[["TX valve \u2014 35 / 70","3191807"],["TX valve \u2014 46 / 58","3191808"],["Evaporator coil","0534326 / 0534327"],["AKS11 sensor","1H90012500"],["Relay","3227985"],["Night curtain \u2014 46","3208904"],["Caster","3052217"],["MD4060DA compressor R290 208V","3024061"],["MD4060DA condenser","3020001"],["MD4060DA cap tube",".042\u2033 \u00d7 84\u2033 \u2014 3032277"],["MD4060DA filter drier","704-200 \u2014 0530462"]],
+ notes:[["info","Doors and hinges (MD4060DA)","Door LH 3031621 / RH 3031622, hinge assy LH 3031619 / RH 3031620, end glass LH 3032271 / RH 3032272."]],
+ img:[["assets/fsob-p24-2.png","FS-OB self-contained components — the parts table on this page is indexed by case length (3214313, p. 24)"],["assets/md4060-p27-69.png","MD4060DA condenser coil (3036917_F, p. 27)"]],
+ cites:[["FS-OB I&O and Service Manual","3214313 Rev C \u00b7 p. 24"],["MD4060DA I&O Manual","3036917_F \u00b7 p. 36"]]},
+
+{id:"warm",kw:["warm","not cold","won't pull down","wont pull down","high temp","running warm","pull down","too warm","not holding"],
+ title:"Case running warm and not pulling down",
+ lede:"Work the cheap causes first. On a remote reach-in, most warm-case calls resolve at the airflow or defrost stage before anyone touches a gauge set.",
+ pipe:["Resolved RLN / RMN — low temp, R-448A","Searched 3 documents in this family","Matched service bulletin SB-26-114"],
+ steps:[["Confirm what the case is actually doing","Read discharge air and product simulator temps at the controller, not the shelf thermometer. Note whether the case is refrigerating or in defrost right now."],
+  ["Check airflow before anything else","Honeycomb and return air grille clear, product below the load line, ends of the line-up unblocked. A blocked return air path reads exactly like a refrigeration fault."],
+  ["Verify all evaporator fans are running","One failed ECM fan in a multi-fan case drops capacity in that section only. Ref 3 — P/N 3095442."],
+  ["Look at the defrost record","If the case is terminating on time rather than temperature, the coil is not clearing. Ice on the return bend confirms it."],
+  ["Only then take pressures","Connect at the HP/LP ports. Compare suction saturation against the EPR set point on the case data sheet shipped with the unit."],
+  ["Superheat and TXV","If superheat is high with a clear coil and correct suction pressure, check the TXV bulb clamp and insulation before condemning the valve (Ref 4 — P/N 0517780)."]],
+ kv:[["Discharge air target","-8 °F to -5 °F"],["Defrost type","Electric, 4 per 24 hr"],["Termination","55 °F open / 30 °F close"],["Refrigerant","R-448A"]],
+ notes:[["warn","Before removing any panel","Lock out and tag out the case circuit and the drain heater circuit. The heater circuit is separately fused and stays live when case power is off."]],
+ fig:"Fig. 1 — refrigeration and defrost circuit, callouts match parts list 0425644_P",
+ cites:[["RL/RM/RMF Parts List","0425644_P · p. 12–14"],["Service Bulletin — Defrost Termination Drift","SB-26-114 · p. 2"],["Case data sheet","shipped with unit"]]},
+
+{id:"defrost",kw:["defrost","ice","icing","frost","not terminating","termination","coil iced","frozen coil"],
+ title:"Defrost not terminating — ice building on the coil",
+ lede:"A case that ends defrost on the fail-safe timer instead of the termination thermostat loses a little more capacity every cycle until it can't hold product temperature.",
+ pipe:["Resolved RLN / RMN — electric defrost","Searched parts list + service bulletin","CoreLink firmware check flagged"],
+ steps:[["Read how the last cycles ended","At the CoreLink controller, pull the last ten defrost records. Time-terminated cycles are the symptom to chase."],
+  ["Check the termination thermostat","Ref 2 — P/N 0503117, opens at 55 °F, closes at 30 °F. Verify continuity cold and confirm the sensor is clipped to the specified return bend, not floating in the airstream."],
+  ["Confirm the heaters are drawing","Measure amp draw per heater circuit against the nameplate. One open element leaves ice at that end of the coil and nowhere else."],
+  ["Check the drain and trap","A plugged or unheated drain refreezes meltwater on the coil face. Low-temp cases require the drain line heater, Ref 6 — P/N 0522904."],
+  ["Check controller firmware","CoreLink below firmware 4.2 is subject to the termination drift described in SB-26-114. Update before replacing parts."]],
+ kv:[["Defrosts per 24 hr","4"],["Fail-safe duration","32 min"],["Termination set point","55 °F"],["Drain heater","120 V, low temp only"]],
+ notes:[["warn","Live circuit","Defrost heater circuits are separately fused. Verify absence of voltage at the heater terminals, not just at the case disconnect."]],
+ fig:"Fig. 1 — callouts 2 and 6 are the termination thermostat and drain heater",
+ cites:[["RL/RM/RMF Parts List","0425644_P · p. 18"],["Service Bulletin — Defrost Termination Drift","SB-26-114 · p. 1–3"]]},
+
+{id:"startup",kw:["start-up","startup","start up","commission","commissioning","new install","first start","checklist"],
+ title:"Start-up checklist — new reach-in line-up",
+ lede:"Everything below happens before product goes in. A case brought down to temperature on an empty line-up tells you about a leak or a control fault while it is still cheap to fix.",
+ pipe:["Resolved RLN / RMN — remote, low temp","Loaded I&O + parts list for this family","Role: Installer — full commissioning depth"],
+ steps:[["Set and level the line-up","Level front-to-back and end-to-end before joining. Shim at the base rail only. Out-of-level cases will not seal at the splice and will not drain."],
+  ["Join and seal","Install the case splice kit with the supplied gasket and sealant. Seal the interior joint continuously — an air gap at the splice pulls store air straight onto the coil."],
+  ["Drain and trap","Each case drains to its own trap. Maintain the specified fall, and install the drain line heater on low-temp cases before the drain is buried."],
+  ["Electrical","Separate circuits for case, lights and defrost heaters, per the wiring diagram in the case package. Confirm phase rotation on three-phase fan circuits."],
+  ["Refrigeration piping","Pipe to the suction and liquid stubs, pressure test, evacuate to the specified vacuum, then release charge. Record the vacuum reading on the start-up sheet."],
+  ["Controls","Address the CoreLink controller, set the case type, verify sensors read ambient before pulling down, and confirm the case reports to the StoreConnect gateway."],
+  ["Pull down empty and observe two defrost cycles","Both cycles must terminate on temperature. Only then load product."]],
+ kv:[["Level tolerance","1/8 in over the line-up"],["Evacuation target","500 microns, held"],["Circuits required","Case / lights / defrost"],["Sign-off","Start-up sheet to Hussmann"]],
+ notes:[["stop","Do not skip","Loading product before two clean defrost cycles is the single most common cause of a warranty callback in the first month."]],
+ cites:[["Installation & Operation Manual","0506146_F · p. 6–11"],["RL/RM/RMF Parts List","0425644_P · p. 4"],["StoreConnect SC-21 Installation","3148885_B · p. 9"]]},
+
+{id:"join",kw:["join","joining","level","leveling","tolerance","splice","align","gap between cases"],
+ title:"Joining and leveling adjacent cases",
+ lede:"The splice is where a line-up either holds temperature for fifteen years or starts sweating in year two.",
+ pipe:["Resolved RLN / RMN line-up","Retrieved installation section","Figures extracted from I&O manual"],
+ steps:[["Level each case independently first","Front-to-back and end-to-end. Shim only at the base rail — never under the deck pan."],
+  ["Set the gap and pull the cases together","Use the splice hardware in the case package. Do not force alignment with the joining bolts; re-shim instead."],
+  ["Seal the interior joint continuously","Gasket plus sealant, no breaks. Inspect from inside the case with a light on the opposite side."],
+  ["Match the honeycomb and air curtain","Discharge and return openings must line up across the splice or the air curtain breaks at the joint."],
+  ["Verify drainage after joining","Water poured at the far end of each case must reach that case's own drain."]],
+ kv:[["Level tolerance","1/8 in over the line-up"],["Shim location","Base rail only"],["Seal","Gasket + continuous sealant"]],
+ cites:[["Installation & Operation Manual","0506146_F · p. 7–9"]]},
+
+{id:"corelink",kw:["corelink","alarm","a-14","a14","alarm code","controller","fault code","error code","wiring the corelink"],
+ title:"CoreLink alarm A-14 — recurring",
+ lede:"A-14 is a sensor disagreement alarm: the controller is seeing discharge air and coil temperatures that cannot both be true. It clears itself, which is why it keeps coming back.",
+ pipe:["Resolved CoreLink case controller","Searched controller documentation","Cross-checked against case data sheet"],
+ steps:[["Read both sensors at the controller","Compare discharge air and coil-out temperatures against each other, not against the set point."],
+  ["Inspect sensor placement","A discharge air sensor that has drifted into the return air path reports a plausible-but-wrong number. This is the most common cause."],
+  ["Check the harness","Look for chafe at the coil bulkhead and moisture in the connector body. Dry the connector before re-testing."],
+  ["Confirm case type in the controller","A controller addressed as the wrong case type applies the wrong expected delta and will alarm on a perfectly healthy case."],
+  ["If the alarm survives all four","Replace the controller, P/N 3141905, firmware 4.2 or later, and re-commission the case."]],
+ kv:[["Alarm","A-14 sensor disagreement"],["Auto-clears","Yes — check history"],["Controller P/N","3141905"],["Firmware floor","4.2"]],
+ notes:[["info","Log it","Note the alarm count and interval before clearing. Frequency tells you whether this is a defrost-cycle-linked fault or continuous."]],
+ cites:[["Protocol Control System Users Manual","0709304 · p. 44"],["RL/RM/RMF Parts List","0425644_P · p. 22"]]},
+
+{id:"parts",kw:["part number","txv","coil","which part","p/n","order","replacement","expansion valve","fan motor"],
+ title:"Replacement parts for this case",
+ lede:"Part numbers below are for the resolved model and temperature class. Fin spacing and TXV capacity differ between the medium- and low-temp versions of the same case.",
+ pipe:["Resolved model and temperature class","Matched against exploded view 0425644_P"],
+ steps:[["Confirm the nameplate first","Serial number determines coil and valve selection. Two cases that look identical on the sales floor can carry different coils."],
+  ["Order against the exploded view","Reference numbers below match Fig. 1 and the exploded view in the parts list."]],
+ kv:[["1 · Evaporator coil","0546231"],["2 · Termination thermostat","0503117"],["3 · ECM fan motor","3095442"],["4 · TXV","0517780"],["5 · CoreLink controller","3141905"],["6 · Drain line heater","0522904"]],
+ fig:"Fig. 1 — callout references for the parts listed above",
+ cites:[["RL/RM/RMF Parts List","0425644_P · p. 12–24"]]},
+
+{id:"sweat",kw:["condensation","sweat","sweating","fog","fogging","glass door","doors wet","anti-sweat","humidity"],
+ title:"Condensation on the glass doors",
+ lede:"Doors sweating on a predictable afternoon schedule points at store humidity and the anti-sweat control, not at the doors.",
+ pipe:["Resolved INNOVATOR door package","Searched door + control documentation","Store dew point history pulled from gateway"],
+ steps:[["Note when it happens","Sweating that tracks store traffic and outside weather is a dew point problem. Sweating on one door only is a heater or gasket problem."],
+  ["Check store dew point against the door rating","Heated door packages are rated to a dew point ceiling. Above it, condensation is expected behavior, and the fix is the store's HVAC, not the case."],
+  ["Verify the anti-sweat control is modulating","Confirm the humidity sensor is reading and not stuck at a fixed output. A failed sensor drives the heaters to minimum."],
+  ["Check the gasket and closer on the affected door","A door that rests 1/8 in open sweats along one edge and nowhere else."],
+  ["If EcoVision no-heat doors are installed","These have no anti-sweat circuit. Persistent sweating means store dew point is above the design envelope."]],
+ kv:[["Door package","INNOVATOR, heated"],["Design dew point ceiling","55 °F"],["Control","Modulating anti-sweat"]],
+ notes:[["info","Worth telling the store","Anti-sweat heaters are a real energy line item. Pulling store dew point down usually pays for itself twice — comfort and case energy."]],
+ cites:[["VRM Installation & Operation Manual","3034041_B · p. 19–21"]]},
+
+{id:"energy",kw:["energy","kwh","power","consumption","utility","bill","efficiency","energy use"],
+ title:"Product temperature is fine but energy use jumped",
+ lede:"When a case holds temperature and draws more power to do it, the case is compensating for something. Compensation shows up in run time long before it shows up in product temperature.",
+ pipe:["Resolved case + StoreConnect telemetry","Compared 30-day run time to baseline","Searched operation sections"],
+ steps:[["Compare refrigeration run time, not just kWh","A rising duty cycle at a steady discharge air temperature is the signal."],
+  ["Check anti-sweat heater output","A stuck humidity sensor holding heaters at full output is the most common single cause of a step change in case energy."],
+  ["Check defrost frequency and duration","Extra or extended defrosts add heat you then have to remove twice."],
+  ["Inspect the air curtain","Loading above the load line, missing honeycomb, or a bowed shelf lets store air into the case continuously."],
+  ["Look at the coil and condenser","A dirty coil raises run time long before it raises product temperature."]],
+ kv:[["Baseline duty cycle","62%"],["Current duty cycle","78%"],["Discharge air","On set point"],["Likely driver","Anti-sweat + coil"]],
+ cites:[["VRM Installation & Operation Manual","3034041_B · p. 19"],["Installation & Operation Manual","0506146_F · p. 30"]]},
+
+{id:"clean",kw:["clean","cleaning","care","wash","maintenance","sanitize"],
+ title:"Cleaning and daily care",
+ lede:"This is the routine that keeps the case out of the service queue. It takes one person about fifteen minutes per case.",
+ pipe:["Resolved case family","Role scope: operation and care"],
+ steps:[["Turn the case off at the switch and let it warm before wet cleaning","Cleaning a cold coil drives water where it will refreeze."],
+  ["Mild detergent and warm water only","No solvents, no abrasive pads, no pressure washing. Solvents craze the door glazing and attack gasket material."],
+  ["Clear the honeycomb and return air grille","This is the one step that matters most. Blocked airflow is behind a large share of warm-case complaints."],
+  ["Flush the drain","Pour warm water at the far end and confirm it drains. A slow drain shows up as ice in the case within a week."],
+  ["Wipe gaskets and check door closure","Doors should self-close and seal without help."],
+  ["Return to temperature before reloading","Let the case reach set point empty, then load below the load line."]],
+ kv:[["Cleaning frequency","Weekly"],["Drain flush","Weekly"],["Coil cleaning","By service, quarterly"]],
+ notes:[["warn","Leave these to a technician","Anything behind a panel, any refrigerant connection, and any electrical work. Call Hussmann service."]],
+ cites:[["Installation & Operation Manual","0506146_F · p. 34–36"]]},
+
+{id:"setpoint",kw:["set point","setpoint","what temperature","set to","should be set","temp setting"],
+ title:"Correct temperature settings for this case",
+ lede:"Set the case to the discharge air value on the case data sheet, not to the product temperature you want to see. The case is designed to hold product at temperature when discharge air is on spec.",
+ pipe:["Resolved case data sheet values","Role scope: operation"],
+ kv:[["Low temp / frozen","-8 °F to -5 °F discharge air"],["Medium temp","26 °F to 30 °F discharge air"],["Product simulator","Read this, not shelf air"],["Defrosts per 24 hr","4 (low temp)"]],
+ steps:[["Find the case data sheet","It shipped with the case and is the authority for that serial number."],
+  ["Set discharge air, then leave it alone","Chasing product temperature with the set point causes short cycling and ice."],
+  ["Give it 24 hours after any change","A loaded case takes a full day to settle."]],
+ notes:[["info","If it won't hold","Do not lower the set point to compensate. That masks a fault and costs energy. Raise it with service."]],
+ cites:[["Installation & Operation Manual","0506146_F · p. 28"]]},
+
+{id:"lights",kw:["light","lights","led","lighting","dark","not lit","ecoshine","bulb"],
+ title:"One section of case lighting is out",
+ lede:"EcoShine LED sections are driven in groups. A whole dark section usually means a driver or a connector, not the LEDs.",
+ pipe:["Resolved EcoShine III LED","Searched lighting documentation"],
+ steps:[["Note exactly what is dark","One shelf, one section, or the whole case — that tells you whether to look at a strip, a driver, or the lighting circuit."],
+  ["Check the lighting circuit","Case lighting is on its own circuit. Confirm the breaker and the case light switch."],
+  ["Reseat the connectors","Jumper connections at the mullion are the usual failure point in a retrofit."],
+  ["Replace the driver before the strips","Drivers fail far more often than LED strips do."]],
+ kv:[["Product","EcoShine III LED"],["Circuit","Dedicated lighting circuit"],["Common failure","Driver, then connector"]],
+ notes:[["warn","For store staff","Reseating connectors and replacing strips is technician work — the fixtures share a raceway with live circuits."]],
+ cites:[["Medium Temperature Self-Contained I&O","3110586 · p. 22"]]},
+
+{id:"sc21",kw:["storeconnect","sc-21","sc21","gateway","dashboard","network","telemetry","alarm dashboard"],
+ title:"StoreConnect SC-21 — install and alarm dashboard",
+ lede:"The gateway is what turns each case controller into something you can see from the office. It needs a network path outbound and nothing inbound.",
+ pipe:["Resolved StoreConnect SC-21","Loaded installation guide 3148885_B"],
+ steps:[["Mount and power the gateway","Inside the mechanical room, on the panel, per the installation guide."],
+  ["Wire the controller network","Daisy-chain the case controllers on the specified bus, observing polarity and terminating the last device."],
+  ["Give it a network path","Outbound HTTPS only. Static address or DHCP reservation — do not leave it on a lease store IT will recycle."],
+  ["Commission the device list","Every case controller on the bus must appear and report before you leave the site."],
+  ["Confirm alarms arrive","Force one alarm and verify it lands on the dashboard with the right store and case identity."]],
+ kv:[["Product","StoreConnect SC-21"],["Doc P/N","3148885_B"],["Network","Outbound HTTPS"],["Bus","Terminated at last device"]],
+ cites:[["StoreConnect SC-21 Installation Guide","3148885_B · p. 6–18"]]},
+
+{id:"r290",kw:["r-290","r290","propane","microds","charge","flammable","a3","self-contained"],
+ title:"R-290 self-contained and microDS — charge and handling",
+ lede:"R-290 is flammable and charge-limited per circuit. That constrains what you are allowed to do on site and what has to go back to the factory.",
+ pipe:["Resolved R-290 self-contained platform","Searched MD + MDS service manuals"],
+ steps:[["Confirm the charge on the nameplate","Each circuit is charge-limited. Never top off past the nameplate value."],
+  ["Use R-290 rated tools and recovery equipment","Standard HFC service equipment is not acceptable for A3 refrigerant."],
+  ["Keep the machine compartment clear","Ventilation openings and the required clearance are part of the safety case for the charge limit."],
+  ["Leak response","Isolate the case, ventilate, remove ignition sources, and follow the site's A3 procedure before any diagnostic work."],
+  ["Sealed-system work","On many self-contained units the sealed system is a factory-serviced assembly. Confirm before opening it."]],
+ kv:[["Refrigerant","R-290 (A3, flammable)"],["Charge","Per nameplate, do not exceed"],["Tools","A3-rated only"]],
+ notes:[["stop","A3 refrigerant","Flammable refrigerant. Do not braze, do not use non-rated recovery equipment, and do not exceed nameplate charge under any circumstance."]],
+ cites:[["MD Installation and Service Manual","2402646_D · p. 22–31"],["MDS Reach-In I&O","3053328_D · p. 14"]]},
+
+{id:"co2",kw:["co2","co₂","r-744","r744","transcritical","gas cooler","high pressure","protocol"],
+ title:"Protocol CO₂ rack — high pressure condition",
+ lede:"Transcritical systems run pressures that make ordinary HFC habits dangerous. Read the control system before you touch a valve.",
+ pipe:["Resolved Protocol CO₂ transcritical booster","Loaded PCS users manual 0709304"],
+ steps:[["Read the PCS screen first","Gas cooler outlet pressure and temperature together tell you whether the system is transcritical or subcritical right now. The correct next step differs for each."],
+  ["Check gas cooler airflow and ambient","Fouled coils or failed fans present as a high pressure fault on an otherwise healthy system."],
+  ["Verify high pressure valve control","Confirm the valve is modulating and tracking its target, not pinned."],
+  ["Check flash gas bypass","A bypass valve that is not relieving raises receiver pressure and shows up at the high side."],
+  ["Do not vent to troubleshoot","Relief events on a CO₂ system are a design safety function, not a diagnostic tool."]],
+ kv:[["System","Transcritical booster"],["Refrigerant","R-744"],["Control","Protocol Control System"]],
+ notes:[["stop","CO₂ pressures","Service requires CO₂-rated gauges, hoses and recovery equipment and CO₂-specific training. HFC-rated equipment will fail."]],
+ cites:[["Protocol Control System Users Manual","0709304 · p. 61–74"]]},
+
+{id:"ambient",kw:["ambient","78","store temperature","hot store","design condition","humidity ceiling"],
+ title:"Running the case above design ambient",
+ lede:"Cases are rated to a store ambient and dew point envelope. Above it, the case does not fail — it just stops behaving the way the spec sheet promises.",
+ pipe:["Resolved case design conditions","Searched operation sections"],
+ kv:[["Design store ambient","75 °F"],["Design dew point","55 °F"],["At 78 °F / 60 °F dew point","Longer run time, anti-sweat at full, faster ice"]],
+ steps:[["Measure both dry bulb and dew point","Dew point is what drives condensation and anti-sweat load. Dry bulb alone will mislead you."],
+  ["Expect longer run time, not warmer product","A healthy case will hold temperature and pay for it in energy."],
+  ["Watch the doors and the coil","Sweating and accelerating frost are the early signs you are outside the envelope."],
+  ["Fix it at the store, not the case","Lowering case set points to compensate costs energy and shortens component life."]],
+ cites:[["Installation & Operation Manual","0506146_F · p. 5"],["VRM Installation & Operation Manual","3034041_B · p. 19"]]},
+
+{id:"loading",kw:["load","loading","shelves","stock","stocking","load line","airflow","block"],
+ title:"Loading shelves without breaking the air curtain",
+ lede:"The air curtain is the case. Product stacked into it does more damage to temperature than almost anything else a store can do.",
+ pipe:["Resolved case family","Role scope: operation"],
+ steps:[["Stay below the load line","The line stamped inside the case is the top of the air curtain, not a suggestion."],
+  ["Keep the honeycomb and return grille clear","No product, no signage, no price rails across either opening."],
+  ["Leave the back and sides open","Product packed against the rear duct blocks the discharge path for the whole section."],
+  ["Rotate rather than overfill","A case loaded past capacity runs warm at the top and freezes at the bottom."],
+  ["Close the doors","On glass door cases, an unlatched door undoes everything above."]],
+ notes:[["info","Worth posting in the back room","Most warm-case complaints in a grocery store trace back to this page, not to the equipment."]],
+ cites:[["Installation & Operation Manual","0506146_F · p. 33"]]},
+
+{id:"drain",kw:["drain","trap","condensate","water on the floor","drain line"],
+ title:"Drain and trap requirements for a low-temp case",
+ lede:"Most water-on-the-floor calls and half of the ice complaints start at the drain, not at the refrigeration circuit.",
+ pipe:["Resolved low-temp case","Retrieved installation section"],
+ steps:[["One trap per case","Each case drains through its own trap. Shared traps siphon and pull store air into the case."],
+  ["Maintain the specified fall","Run the line at the fall given in the I&O manual all the way to the receptor. A flat run holds water and freezes."],
+  ["Heat the drain on low-temp cases","Drain line heater P/N 0522904 runs from the drain pan through the insulated section of the run."],
+  ["Insulate what is exposed","Uninsulated cold drain lines sweat onto the sales floor."],
+  ["Test before burying","Pour water at the far end of the case, confirm flow at the receptor, and only then close the floor."]],
+ kv:[["Trap","One per case"],["Drain heater","0522904, low temp only"],["Test","Water poured before close-in"]],
+ cites:[["Installation & Operation Manual","0506146_F · p. 12–14"]]}
+];
+
+const OFFSCOPE = ["carrier","thermo king","trane","copeland","hillphoenix","zero zone","anthony","true manufacturing","kysor","heatcraft","daikin","emerson","traulsen"];
+
+const DOCPAGES = {
+  fsob:{tagline:"Open Self-Service Merchandiser with R-290",badge:"Display Cases",
+    hero:"assets/fsob-p1-3.png",
+    details:"FS-OB is a self-contained open self-service merchandiser charged with R-290, built in 35, 46, 58 and 70 in. lengths. The refrigerant loop is sealed at the factory, the case ships with Type 1 deli set points already programmed into the AK-CC210 controller, and every electrical component is reachable from the front or rear lower panel.",
+    features:["R-290 hydrocarbon charge, 110\u2013150 g depending on case length","Danfoss AK-CC210 controller, programmed per case length at the factory","5 in. standard or 10 in. optional front glass","Multi-level condensate evaporator pan for above-design store conditions","Optional rear chimney for back-to-back line-ups","Canopy LED lighting, 18 / 24 / 36 in. sections at 3500K"],
+    benefits:["Deployment: plug-in and sealed \u2014 no field braze, no store piping","Serviceability: front upper panel comes off with no tools","Sustainability: R-290 with a GWP of 3","Merchandising: open front with a stamped load limit that protects the airflow pattern"],
+    resources:[["Installation, Operation & Service Manual","3214313 Rev C"],["Controller program \u2014 FS-OB-46","3229119"],["Replacement Parts Table","3214313 p. 24"],["Data Sheet Set","shipped with unit"]],
+    gallery:[["assets/fsob-p9-3.png","Case section and plan views, chimney option shown \u2014 p. 9"],["assets/fsob-p23-2.png","Electrical component locations \u2014 p. 23"],["assets/fsob-p14-3.png","Air intake and exhaust vents \u2014 p. 14"],["assets/fsob-p12-2.png","Leveling with metal shims \u2014 p. 12"]]},
+  md4060:{tagline:"Medium Temperature Glass Door Vertical Merchandiser",badge:"Self-Contained",
+    hero:"assets/md4060-p1-1.png",
+    details:"MD4060DA is a 40 in. self-contained glass door vertical merchandiser using R-290, controlled by an Eliwell RTN400 with a KDE display. It is manufactured to ANSI/UL 471 and carries the ANSI/NSF-7 Type I and Type II display refrigerator listings.",
+    features:["R-290 charge of 5.3 oz (0.150 kg), factory sealed","Eliwell RTN400 control with KDE display and 10 A solid state relays","Two 4 W EC evaporator fan motors","Temperature-terminated defrost at 48 \u00b0F, 12 hr frequency","LED lighting LH/RH 4000K on a 100 W 24 VDC power supply","Self-closing hinged glass doors, 18 \u00d7 30 in."],
+    benefits:["Footprint: 10.75 ft\u00b2 AHRI display area in a 40 in. case","Compliance: NSF-7 Type I and Type II tested","Service: front grill access assembly for the machine compartment","Efficiency: EC evaporator fans at 0.12 A total"],
+    resources:[["Installation & Operation Manual","3036917_F"],["Wiring Diagram","3032839_C"],["Replacement Parts List","3036917_F p. 36"],["Spanish Manual","3036919"]],
+    gallery:[["assets/md4060-p14-1.png","RTN400 control board \u2014 p. 14"],["assets/md4060-p27-69.png","Condenser coil \u2014 p. 27"],["assets/md4060-p33-3.png","Door torque adjustment, 2\u20133 clicks \u2014 p. 33"],["assets/md4060-p7-1.png","California Proposition 65 label \u2014 p. 7"]]},
+  rln:{tagline:"Remote Low & Medium Temperature Reach-In",badge:"Display Cases",
+    details:"The RLN/RMN reach-in merchandiser pairs high-capacity glass door merchandising with the INNOVATOR door package. Designed for remote rack connection, it delivers consistent discharge air temperature across the full line-up while keeping the machine compartment out of the sales floor.",
+    features:["INNOVATOR glass door package, heated or EcoVision no-heat","CoreLink case controller with defrost and fan logic on board","EcoShine III LED canopy, shelf and mullion lighting","Electric defrost, four cycles per 24 hours","Line-up splice kit with continuous interior seal"],
+    benefits:["Serviceability: front-accessible coil, controller and heater circuits","Merchandising: full-height glass with minimal mullion obstruction","Efficiency: ECM evaporator fans and modulating anti-sweat control","Flexibility: medium and low temperature versions on a common footprint"],
+    resources:[["Product Sheet","PS_RLN_RMN_EN.pdf"],["Data Sheet","DS_RLN_RMN_EN.pdf"],["Installation & Operation Manual","0425644_P"],["Parts List","0425644_P"]]},
+  egpf6:{tagline:"Wide Island Frozen Food Merchandiser",badge:"Display Cases",
+    details:"EGPF6 is a wide island frozen food case built for center-store frozen sets. Sliding lids and a deep well maximize package facings per square foot, and the case is configurable for HFC or CO₂ transcritical circuits.",
+    features:["Sliding lid package with low-friction track","CO₂ (R-744) or HFC circuit options","Full-perimeter air curtain with load line stamping","CoreLink controller with case-type addressing","End and island configurations on a common base"],
+    benefits:["Capacity: highest facings per square foot in the frozen set","Regulatory: CO₂ option with GWP of 1","Reliability: sealed lid track resists product debris"],
+    resources:[["Product Sheet","PS_EGPF6_EN.pdf"],["Data Sheet","DS_EGPF6_EN.pdf"],["Installation & Operation Manual","0506146_F"]]},
+  mds:{tagline:"Plug-In Self-Contained Merchandiser",badge:"Self-Contained",
+    details:"MDS reach-ins are hermetically sealed, R-290 charged and plug-in — no store refrigeration piping required. The platform is microDS ready, so a store can start self-contained and convert to a water-loop distributed system later.",
+    features:["R-290 hydrocarbon refrigerant, charge limited per circuit","Factory-sealed system, no field braze required","Plug-in 120 V or 208/230 V configurations","Onboard controller with local set point and alarm","microDS water-loop conversion ready"],
+    benefits:["Deployment: drop in and plug in — no refrigeration trade on site","Sustainability: GWP of 3 with propane refrigerant","Mobility: relocate displays without repiping"],
+    resources:[["Product Sheet","PS_MDS_EN.pdf"],["Data Sheet","DS_MDS_EN.pdf"],["Installation & Operation Manual","3053328_D"]]},
+  microds:{tagline:"Micro Distributed Refrigeration System",badge:"Refrigeration Systems",
+    details:"microDS is a water-cooled micro distributed system using only R-290 as the refrigerant. Each hermetically sealed unit serves a small group of cases and rejects heat to a building water loop, removing the central rack from the equation.",
+    features:["Water-cooled heat rejection to a building loop","R-290 only, hermetically sealed, low charge per circuit","Distributed architecture — no central rack room","Rolling installation, case group by case group","CoreLink integration and StoreConnect telemetry"],
+    benefits:["Risk: a single circuit failure affects one case group, not the store","Remodels: install during business hours without a shutdown","Energy: heat recovery from the water loop"],
+    resources:[["Product Solutions","FY_MDS_Product_Solutions_M001287_EN.pdf"],["Data Sheet","DS_microDS_EN.pdf"],["Installation & Service Manual","2402646_D"]]},
+  protocol:{tagline:"Transcritical CO₂ Booster Rack System",badge:"Refrigeration Systems",
+    details:"Protocol CO₂ is a transcritical booster rack with gas cooler, flash gas bypass and Protocol Control System supervision. It serves the full store — medium and low temperature suction groups from one natural refrigerant charge.",
+    features:["Natural refrigerant: CO₂ (R-744) with GWP = 1","Transcritical booster architecture, MT and LT suction groups","High pressure valve and flash gas bypass control","Protocol Control System (PCS) supervision and alarming","Hinged exterior panels for full component access"],
+    benefits:["Regulatory compliance: future-proof natural refrigerant","Serviceability: accessible components minimize downtime","Reliability: PCS control with site-level alarm reporting","Sustainability: zero ozone depletion, GWP of 1"],
+    resources:[["Product Sheet","PS_Protocol_CO2_EN.pdf"],["Data Sheet","DS_Protocol_CO2_EN.pdf"],["PCS Users Manual","0709304"]]},
+  sc21:{tagline:"Site Monitoring & Telemetry Gateway",badge:"StoreConnect",
+    details:"The SC-21 gateway collects case, rack and alarm telemetry from the controller bus and publishes it outbound to StoreConnect. It is the component that turns per-case controllers into store-level and chain-level visibility.",
+    features:["Controller bus aggregation with terminated daisy-chain","Outbound HTTPS only — no inbound network path required","Per-case alarm routing with store and asset identity","Energy and run-time trending","Commissioned device list verified before sign-off"],
+    benefits:["First-time fix: the tech arrives knowing the fault history","Energy: duty-cycle drift visible before product temperature moves","Condition-based maintenance instead of fixed intervals"],
+    resources:[["Product Sheet","PS_StoreConnect_EN.pdf"],["Installation Guide","3148885_B"]]},
+  innovator:{tagline:"Heated and EcoVision No-Heat Glass Doors",badge:"Glass Doors & Lids",
+    details:"INNOVATOR doors and lids are engineered per case family — reach-in, walk-in and island. Heated packages carry a modulating anti-sweat circuit; EcoVision no-heat glazing removes the anti-sweat load entirely within its dew point envelope.",
+    features:["Heated and EcoVision no-heat glazing options","Modulating anti-sweat control driven by store humidity","Self-closing hinge and gasket package","Rated to a published store dew point ceiling","Field-replaceable as a complete door assembly"],
+    benefits:["Energy: anti-sweat heat applied only when dew point requires it","Merchandising: minimal frame obstruction, clear product view","Service: door assembly swaps without disturbing the case"],
+    resources:[["Product Sheet","PS_INNOVATOR_Doors_EN.pdf"],["Installation & Operation Manual","3034041_B"]]},
+  ecoshine:{tagline:"Canopy, Shelf and Mullion LED Lighting",badge:"LED Lighting",
+    details:"EcoShine III LED lighting is driven in sections by a shared driver, in canopy, shelf and mullion form factors. Retrofit kits fit legacy Hussmann cases without changing the raceway.",
+    features:["Canopy, shelf and mullion form factors","Section-driven architecture with a shared driver","Retrofit kits for legacy Hussmann case raceways","Dedicated lighting circuit, independent of case power","Field-replaceable strips and drivers"],
+    benefits:["Energy: substantially lower lighting load than fluorescent","Maintenance: driver-level replacement rather than full fixture","Merchandising: even vertical illumination top to bottom"],
+    resources:[["Product Sheet","PS_EcoShine_III_EN.pdf"],["Installation & Operation Manual","3110586"]]}
+};
+
+const PANE_META = {
+  chat:["Technical Inquiry","Ask about any Hussmann case, rack, control or component"],
+  doc:["Product Documentation","Details, features and downloadable resources for the equipment in context"],
+  fleet:["Equipment Lookup","Resolve a nameplate to its product family before answering"],
+  library:["Document Library","Manuals, parts lists and bulletins available to the assistant"],
+  parts:["Parts & Diagrams","Exploded views and Hussmann part numbers"],
+  agent:["Agent Management","Retrieval scope, guardrails and model routing"],
+  users:["User Access","Who can ask what, and how deep the answers go"]
+};
+
+class Component extends DCLogic {
+  state = {
+    pane: "chat",
+    role: this.props.defaultRole || "service",
+    unitId: "fsob",
+    messages: [],
+    query: "",
+    fleetQ: "",
+    history: [],
+    toast: "",
+    logoOk: true,
+    guards: [true, true, true, false],
+    seq: 1
+  };
+
+  componentDidMount(){ this.greet(); }
+  componentWillUnmount(){ clearTimeout(this._t); clearTimeout(this._toast); }
+
+  unit(){ return EQUIP.find(e => e.id === this.state.unitId) || EQUIP[0]; }
+
+  toast(msg){
+    this.setState({toast: msg});
+    clearTimeout(this._toast);
+    this._toast = setTimeout(() => this.setState({toast: ""}), 2200);
+  }
+
+  go(pane){ this.setState({pane}); window.scrollTo(0, 0); }
+
+  greet(){
+    const u = this.unit();
+    this.setState({messages: [{
+      id: 0, kind: "answer", model: u.model,
+      title: "Technical Inquiry Center",
+      lede: "Ask anything about Hussmann display cases, racks, controls, doors, lighting and the components built into them. Answers come from Hussmann documentation only, cited to the page.",
+      pipe: ["Equipment in context: " + u.model + " — " + u.family, "418 Hussmann manuals · 37,206 pages in scope"],
+      steps: [], kv: [["Equipment in context", u.model + " — " + u.family], ["You are asking as", ROLE_LABEL[this.state.role]], ["Primary document", u.doc]],
+      notes: [["info","Scope","Hussmann equipment and Hussmann-supplied components only. Ask about another manufacturer's unit and the assistant will tell you it can't help rather than improvise."]],
+      cites: [], fig: null
+    }]});
+  }
+
+  ask(text){
+    const q = (text || "").trim();
+    if(!q) return;
+    const u = this.unit();
+    const base = this.state.seq;
+    const msgs = this.state.messages.concat([
+      {id: base, kind: "user", text: q},
+      {id: base + 1, kind: "thinking", text: "Searching " + u.family + " documentation…"}
+    ]);
+    const hist = [{q: q.length > 40 ? q.slice(0, 40) + "…" : q, model: u.model}].concat(this.state.history).slice(0, 6);
+    this.setState({messages: msgs, seq: base + 2, query: "", history: hist});
+    clearTimeout(this._t);
+    this._t = setTimeout(() => {
+      const answer = this.resolve(q);
+      const next = this.state.messages.map(m => m.id === base + 1 ? Object.assign({id: m.id}, answer) : m);
+      this.setState({messages: next}, () => this.scrollToMsg(base + 1));
+    }, 750);
+  }
+
+  scrollToMsg(id){
+    const el = document.getElementById("msg-" + id);
+    if(!el) return;
+    const bar = document.getElementById("topbar");
+    const offset = (bar ? bar.getBoundingClientRect().height : 0) + 16;
+    const top = window.scrollY + el.getBoundingClientRect().top - offset;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  }
+
+  resolve(q){
+    const s = q.toLowerCase();
+    const u = this.unit();
+    const brand = OFFSCOPE.find(b => s.includes(b));
+    if(brand){
+      const B = brand.replace(/\b\w/g, c => c.toUpperCase());
+      return {kind:"answer", model:u.model,
+        title:"That equipment isn't in the Hussmann library",
+        lede:"You've asked about " + B + " equipment. This assistant answers only from Hussmann documentation and Hussmann-supplied components, so it will not guess at a procedure for another manufacturer's unit.",
+        pipe:["Searched 418 Hussmann documents","No matching equipment in the Hussmann library"],
+        steps:[], kv:[],
+        notes:[["stop","Why this matters","Refrigerant charge, defrost logic and control set points are not transferable between manufacturers. A plausible-sounding answer from the wrong manual is worse than no answer."],
+               ["info","What I can do","If a Hussmann case at this site has a " + B + " component fitted as a field replacement, give me the Hussmann model and I'll answer for everything on the Hussmann side of that interface."]],
+        cites:[], fig:null};
+    }
+    let best = null, bestScore = 0;
+    for(const a of ANSWERS){
+      let sc = 0;
+      for(const k of a.kw) if(s.includes(k)) sc += k.length > 7 ? 3 : 2;
+      if(sc > bestScore){ bestScore = sc; best = a; }
+    }
+    if(!best){
+      return {kind:"answer", model:u.model,
+        title:"Narrow it down for me",
+        lede:"I have the full document set for the " + u.model + " loaded, but that could point at several sections. Tell me what the equipment is actually doing, or start from one of the suggestions below the message box.",
+        pipe:["Resolved " + u.model + " — " + u.family, "No single section matched with confidence"],
+        steps:[], kv:[],
+        notes:[["info","Rather than guess","The assistant asks instead of picking the closest-looking procedure. A wrong procedure on a live case costs more than a follow-up question."]],
+        cites:[], fig:null};
+    }
+    return {kind:"answer", model:u.model, title:best.title, lede:best.lede, pipe:best.pipe || [],
+      steps:best.steps || [], kv:best.kv || [], notes:best.notes || [], cites:best.cites || [], fig:best.fig || null, img:best.img || []};
+  }
+
+  renderVals(){
+    const st = this.state;
+    const u = this.unit();
+    const meta = PANE_META[st.pane];
+    const nav = (id, label) => ({
+      id, label, go: () => this.go(id),
+      bg: st.pane === id ? "#1E3557" : "transparent",
+      mark: st.pane === id ? "inset 3px 0 0 #00AEEF" : "none"
+    });
+    const [roleTitle, roleNote] = ROLE_FRAME[st.role];
+    const dp = DOCPAGES[u.id] || DOCPAGES.rln;
+
+    const messages = st.messages.map(m => {
+      if(m.kind === "user") return {id: m.id, isUser: true, text: m.text, who: ROLE_LABEL[st.role]};
+      if(m.kind === "thinking") return {id: m.id, isThinking: true, text: m.text};
+      return {
+        id: m.id, isAnswer: true, model: m.model, title: m.title, lede: m.lede,
+        roleTitle, roleNote,
+        pipe: (m.pipe || []).map((t, i) => ({id: i, t})),
+        hasSteps: (m.steps || []).length > 0,
+        steps: (m.steps || []).map(([t, d], i) => ({id: i, n: i + 1, t, d})),
+        hasKv: (m.kv || []).length > 0,
+        kv: (m.kv || []).map(([k, v], i) => ({id: i, k, v})),
+        notes: (m.notes || []).map(([tone, t, d], i) => ({id: i, t, d, bg: (TONE[tone] || TONE.info).bg, bd: (TONE[tone] || TONE.info).bd})),
+        hasFig: !!m.fig, figcap: m.fig || "",
+        hasImg: !!(m.img && m.img.length), imgs: (m.img || []).map(([src, cap], i) => ({id: i, src, cap})),
+        cites: (m.cites || []).map(([doc, ref], i) => ({id: i, doc, ref, open: () => this.toast("Opening " + doc + " — " + ref)}))
+      };
+    });
+
+    const fq = st.fleetQ.toLowerCase();
+    const fleetList = EQUIP.filter(e => !fq || [e.model, e.family, e.line, e.tags.join(" ")].join(" ").toLowerCase().includes(fq)).map(e => ({
+      id: e.id, model: e.model, family: e.family, line: e.line, doc: e.doc,
+      tagList: e.tags.map((t, i) => ({id: i, t})),
+      pick: () => { this.setState({unitId: e.id, pane: "chat"}, () => { this.greet(); this.toast("Equipment in context: " + e.model); }); }
+    }));
+
+    return {
+      paneTitle: meta[0], paneSub: meta[1],
+      isChat: st.pane === "chat", isFleet: st.pane === "fleet", isLibrary: st.pane === "library",
+      isParts: st.pane === "parts", isAgent: st.pane === "agent", isUsers: st.pane === "users",
+      isDoc: st.pane === "doc",
+      dp: dp, dpHero: "https://www.hussmann.com/-/media/project/hussmann/shared/horizontal-bar/line.png?h=15&iar=0&w=1315&hash=F20A0C65CA910F66AA91CC35B21C66B9",
+      hasDpPhoto: !!dp.hero, dpPhoto: dp.hero || "",
+      hasDpGallery: !!(dp.gallery && dp.gallery.length),
+      dpGallery: (dp.gallery || []).map(([src,cap],i)=>({id:i,src,cap})),
+      dpFeatures: dp.features.map((t,i)=>({id:i,t})),
+      dpBenefits: dp.benefits.map((t,i)=>({id:i,t})),
+      dpResources: dp.resources.map(([t,pn],i)=>({id:i,t,pn,open:()=>this.toast("Opening "+t+" — "+pn)})),
+      dpAsk: () => { this.setState({pane:"chat"}, () => this.greet()); },
+      logoOk: st.logoOk, logoFallback: !st.logoOk,
+      onLogoError: () => this.setState({logoOk: false}),
+      navWork: [nav("chat","Technical Inquiry"), nav("doc","Product Documentation"), nav("fleet","Equipment Lookup"), nav("library","Document Library"), nav("parts","Parts & Diagrams")],
+      navAdmin: [nav("agent","Agent Management"), nav("users","User Access")],
+      history: st.history.map((h, i) => ({id: i, q: h.q, model: h.model, open: () => this.toast("Prototype — chat history is retained per user in the live build")})),
+      newInquiry: () => { this.setState({pane: "chat"}, () => this.greet()); },
+      roles: Object.keys(ROLE_LABEL).map(k => ({
+        id: k, label: ROLE_LABEL[k],
+        bg: st.role === k ? "#005EB8" : "transparent",
+        fg: st.role === k ? "#ffffff" : "#5d7086",
+        fw: st.role === k ? "500" : "400",
+        pick: () => { this.setState({role: k}, () => { this.greet(); this.toast("Answering as: " + ROLE_LABEL[k]); }); }
+      })),
+      messages,
+      chips: (CHIPS[st.role] || []).map((t, i) => ({id: i, t, ask: () => this.ask(t)})),
+      query: st.query,
+      onQuery: (e) => this.setState({query: e.target.value}),
+      onKey: (e) => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); this.ask(this.state.query); } },
+      send: () => this.ask(this.state.query),
+      unit: u, unitId: st.unitId,
+      unitTags: u.tags.map((t, i) => ({id: i, t})),
+      unitStats: [{id:1,k:"Temp class",v:u.temp},{id:2,k:"Refrigerant",v:u.ref},{id:3,k:"Controls",v:u.ctrl},{id:4,k:"Primary doc",v:u.doc}],
+      equipment: EQUIP.map(e => ({id: e.id, optLabel: e.model + " — " + e.family})),
+      onUnit: (e) => { const id = e.target.value; this.setState({unitId: id}, () => this.greet()); },
+      fleetQ: st.fleetQ,
+      onFleetQ: (e) => this.setState({fleetQ: e.target.value}),
+      fleetList,
+      docs: DOCS.map(([title, covers, pn, pages, status, thumb], i) => ({
+        id: i, title, covers, pn, pages, status,
+        hasThumb: !!thumb, thumb: thumb || "",
+        bg: status === "Indexed" ? "#e6f4ed" : "#fdf4e3",
+        fg: status === "Indexed" ? "#11704a" : "#8a5a00"
+      })),
+      partsRows: [
+        {id:1,ref:"1",name:"Front upper panel — no tools",pn:"—",note:"Lifts up and out"},
+        {id:2,ref:"2",name:"Front lower panel",pn:"—",note:"Two screws"},
+        {id:3,ref:"3",name:"Evaporator fan harness",pn:"0376609",note:"0443521A on the FS-OB-58"},
+        {id:4,ref:"4",name:"Evaporator fan motor",pn:"3172573",note:"3172574 on the 35 · 3174935 on the 58"},
+        {id:5,ref:"5",name:"Rear lower panel",pn:"—",note:"Eight screws"},
+        {id:6,ref:"6",name:"Cord tie-in",pn:"0521094",note:"5-15P non-locking · L5-15P 3196219"},
+        {id:7,ref:"7",name:"Controller & display, AK-CC210",pn:"3216303",note:"P/N differs per case length"},
+        {id:8,ref:"8",name:"Main power switch",pn:"3038707",note:"On / off, 15 A"}
+      ],
+      partsFigs: [
+        {id:1,src:"assets/fsob-p23-2.png",cap:"Callouts 1–4 — front panels, fan harness disconnect and fan motor"},
+        {id:2,src:"assets/fsob-p23-3.png",cap:"Callouts 5–8 — rear panel, cord tie-in, controller and main switch"}
+      ],
+      pipeline: [
+        {id:1,n:1,t:"Resolve the equipment",d:"Nameplate, serial or asset tag becomes a product family, temperature class and refrigerant before any search runs.",accent:"#005EB8"},
+        {id:2,n:2,t:"Search only that family's documents",d:"Hybrid keyword + semantic retrieval across the Hussmann library, scoped to the resolved family and its components.",accent:"#0091DA"},
+        {id:3,n:3,t:"Compose the procedure",d:"Steps, tools, set points, part numbers and the figure that matches — assembled in the order a tech would work it.",accent:"#00AEEF"},
+        {id:4,n:4,t:"Inject safety and role framing",d:"Lock-out/tag-out, refrigerant handling and the line between store-staff work and technician work.",accent:"#78BE20"},
+        {id:5,n:5,t:"Guardrail check",d:"Not in the Hussmann manuals? The assistant says so and escalates. It never fills the gap with another manufacturer's procedure.",accent:"#b7791f"}
+      ],
+      guardrails: [
+        {id:0,on:st.guards[0],t:"Hussmann sources only",d:"Refuse and say so when the manuals don't cover it. No general-web inference inside the answer body.",toggle:()=>this.toggleGuard(0)},
+        {id:1,on:st.guards[1],t:"Cite page-level or don't answer",d:"Every claim carries a document P/N and page reference.",toggle:()=>this.toggleGuard(1)},
+        {id:2,on:st.guards[2],t:"Safety interlock language",d:"LOTO and refrigerant handling warnings are injected, never optional.",toggle:()=>this.toggleGuard(2)},
+        {id:3,on:st.guards[3],t:"Supplemental web research",d:"Shown in a separate, clearly labeled block — off by default for customer-facing use.",toggle:()=>this.toggleGuard(3)}
+      ],
+      routing: [
+        {id:1,k:"Primary answer engine",v:"Claude"},{id:2,k:"Standby engine",v:"Gemini"},
+        {id:3,k:"Embeddings",v:"Hybrid keyword + semantic"},{id:4,k:"Figure extraction",v:"Vision pass on ingest"},
+        {id:5,k:"Median first token",v:"1.4 s"},{id:6,k:"Answers with citations",v:"100%"}
+      ],
+      users: [
+        {id:1,name:"M. Alvarez",org:"Hussmann Service — Southeast",role:"Service Tech",scope:"Full service + parts",last:"4 min ago"},
+        {id:2,name:"D. Okafor",org:"Reliant Mechanical (contractor)",role:"Installer",scope:"I&O manuals, start-up",last:"1 hr ago"},
+        {id:3,name:"J. Whitfield",org:"Kroger — Facilities Engineering",role:"Store Engineer",scope:"Operation, alarms, energy",last:"Yesterday"},
+        {id:4,name:"S. Bhatt",org:"Publix — Store Ops",role:"Customer",scope:"Operation & care only",last:"2 days ago"},
+        {id:5,name:"Kiosk — Bay 3",org:"Hussmann Bridgeton plant",role:"Shared device",scope:"Assembly & QA",last:"3 days ago"}
+      ],
+      actSendPhone: () => this.toast("Sent to your phone"),
+      actOrder: () => this.toast("Parts added to the cart"),
+      actEscalate: () => this.toast("Escalated to Hussmann service with the full transcript"),
+      actHelpful: () => this.toast("Marked helpful — logged for the documentation team"),
+      actUpload: () => this.toast("Prototype — in the live build the PDF is chunked and searchable in minutes"),
+      actStock: () => this.toast("Checking local Hussmann parts stock…"),
+      actExploded: () => this.toast("Opening component location figures — 3214313 Rev C, p. 23–24"),
+      actInvite: () => this.toast("Invite scoped to a role"),
+      actSso: () => this.toast("Mapping retailer IdP groups to assistant roles"),
+      actExport: () => this.toast("Usage export queued"),
+      hasToast: !!st.toast, toast: st.toast
+    };
+  }
+
+  toggleGuard(i){
+    const g = this.state.guards.slice();
+    g[i] = !g[i];
+    this.setState({guards: g});
+    this.toast(g[i] ? "Guardrail enabled" : "Guardrail disabled — prototype only");
+  }
+}
+
+</script>
+</body>
+</html>
